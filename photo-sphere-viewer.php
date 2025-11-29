@@ -4,7 +4,7 @@
  * Plugin Name: Photo Sphere Viewer
  * Plugin URI: https://wordpress.org/plugins/photo-sphere-viewer/
  * Description: Photo Sphere Viewer renders 360° panoramas shots with Photo Sphere, the new camera mode of Android 4.2 Jelly Bean and above. It also supports cube panoramas.
- * Version: 1.3.3
+ * Version: 2.0.0
  * Author: WPXERO
  * Author URI: https://github.com/wpxero/
  * Text Domain: photo-sphere-viewer
@@ -16,7 +16,10 @@
 
 
 
-namespace Elementor;
+namespace PhotoSphereViewer;
+
+use PhotoSphereViewer\Includes;
+use Elementor;
 
 if (!defined('ABSPATH')) {
     exit(__('Direct Access is not allowed', 'photo-sphere-viewer'));
@@ -25,14 +28,14 @@ if (!defined('ABSPATH')) {
 
 
 // Some pre define value for easy use
-define('PSV_VER', '1.3.3');
+define('PSV_VER', '2.0.0');
 define('PSV__FILE__', __FILE__);
 define('PSV_URL', plugins_url('/', PSV__FILE__));
 define('PSV_ASSETS_URL', PSV_URL . 'assets/');
 define('PSV_PATH', plugin_dir_path(PSV__FILE__));
 
 
-final class PhotoSphereViewer {
+final class PhotoSphereViewerPlugin {
 
     const VERSION                   = PSV_VER;
     const MINIMUM_ELEMENTOR_VERSION = '3.0.0';
@@ -54,80 +57,72 @@ final class PhotoSphereViewer {
     }
 
     public function init() {
+        $this->init_admin_page();
+        $this->setup_freemius_sdk();
+        $this->init_shortcodes();
+
         load_plugin_textdomain('photo-sphere-viewer', false, plugin_dir_path(__FILE__) . '/languages');
-        require(dirname(__FILE__) . '/shortcodes/shortcodes.php');
 
         // load assets
         add_action('wp_enqueue_scripts', [$this, 'assets_enqueue']);
         add_action('elementor/widgets/register', [$this, 'init_widgets']);
         add_action('elementor/elements/categories_registered', [$this, 'register_new_category']);
-
-        // Check if Elementor installed and activated
-        if (!did_action('elementor/loaded')) {
-            add_action('admin_notices', [$this, 'admin_notice_missing_main_plugin']);
-            return;
-        }
-
-        // Check for required Elementor version
-        if (!version_compare(ELEMENTOR_VERSION, self::MINIMUM_ELEMENTOR_VERSION, '>=')) {
-            add_action('admin_notices', [$this, 'admin_notice_minimum_elementor_version']);
-            return;
-        }
-
-        // Check for required PHP version
-        if (version_compare(PHP_VERSION, self::MINIMUM_PHP_VERSION, '<')) {
-            add_action('admin_notices', [$this, 'admin_notice_minimum_php_version']);
-            return;
-        }
     }
 
-    public function admin_notice_minimum_php_version() {
-
-        if (isset($_GET['activate'])) {
-            unset($_GET['activate']);
-        }
-
-        $message = sprintf(
-            /* translators: 1: Photo Sphere Viewer 2: PHP 3: Required PHP version */
-            esc_html__('"%1$s" requires "%2$s" version %3$s or greater.', 'photo-sphere-viewer'),
-            '<strong>' . esc_html__('Photo Sphere Viewer', 'photo-sphere-viewer') . '</strong>',
-            '<strong>' . esc_html__('PHP', 'photo-sphere-viewer') . '</strong>',
-            self::MINIMUM_PHP_VERSION
-        );
-        printf('<div class="notice notice-warning is-dismissible"><p>%1$s</p></div>', $message);
+    public function init_admin_page() {
+        require_once(dirname(__FILE__) . '/includes/Admin.php');
+        new Includes\Admin();
     }
 
-    public function admin_notice_minimum_elementor_version() {
+    private function setup_freemius_sdk() {
+        if (! function_exists('psv_fs')) {
+            // Create a helper function for easy SDK access.
+            function psv_fs() {
+                global $psv_fs;
 
-        if (isset($_GET['activate'])) {
-            unset($_GET['activate']);
+                if (! isset($psv_fs)) {
+                    // Activate multisite network integration.
+                    if (! defined('WP_FS__PRODUCT_21893_MULTISITE')) {
+                        define('WP_FS__PRODUCT_21893_MULTISITE', true);
+                    }
+
+                    // Include Freemius SDK.
+                    require_once dirname(__FILE__) . '/vendor/freemius/wordpress-sdk/start.php';
+
+                    $psv_fs = fs_dynamic_init(array(
+                        'id'                  => '21893',
+                        'slug'                => 'photo-sphere-viewer',
+                        'premium_slug'        => 'photo-sphere-viewer-pro',
+                        'type'                => 'plugin',
+                        'public_key'          => 'pk_98a0a11f5f3c65e9220ac306acb0f',
+                        'is_premium'          => false,
+                        'is_premium_only'     => false,
+                        'has_paid_plans'      => true,
+                        'is_live'             => true,
+                        'is_org_compliant'    => true,
+                        'parallel_activation' => array(
+                            'enabled'                  => true,
+                            'premium_version_basename' => 'photo-sphere-viewer-pro/photo-sphere-viewer-pro.php',
+                        ),
+                        'menu'                => array(
+                            'slug'        => 'photo-sphere-viewer',
+                            'first-path'  => 'admin.php?page=photo-sphere-viewer',
+                            'support'     => false,
+                            'contact'     => false,
+                            'pricing'     => true,
+                        ),
+                    ));
+                }
+
+                return $psv_fs;
+            }
+
+            // Init Freemius.
+            psv_fs();
+            // Signal that SDK was initiated.
+            do_action('psv_fs_loaded');
         }
-
-        $message = sprintf(
-            /* translators: 1: Photo Sphere Viewer 2: Elementor 3: Required Elementor version */
-            esc_html__('"%1$s" requires "%2$s" version %3$s or greater.', 'photo-sphere-viewer'),
-            '<strong>' . esc_html__('Photo Sphere Viewer', 'photo-sphere-viewer') . '</strong>',
-            '<strong>' . esc_html__('Elementor', 'photo-sphere-viewer') . '</strong>',
-            self::MINIMUM_ELEMENTOR_VERSION
-        );
-        printf('<div class="notice notice-warning is-dismissible"><p>%1$s</p></div>', $message);
     }
-
-    public function admin_notice_missing_main_plugin() {
-
-        if (isset($_GET['activate'])) {
-            unset($_GET['activate']);
-        }
-
-        $message = sprintf(
-            /* translators: 1: Photo Sphere Viewer 2: Elementor */
-            esc_html__('"%1$s" requires "%2$s" to be installed and activated.', 'photo-sphere-viewer'),
-            '<strong>' . esc_html__('Photo Sphere Viewer', 'photo-sphere-viewer') . '</strong>',
-            '<strong>' . esc_html__('Elementor', 'photo-sphere-viewer') . '</strong>'
-        );
-        printf('<div class="notice notice-warning is-dismissible"><p>%1$s</p></div>', $message);
-    }
-
 
     /**
      * !Register Categories
@@ -145,23 +140,35 @@ final class PhotoSphereViewer {
      * !enqueue assets
      */
     public function assets_enqueue() {
-        wp_enqueue_script('three-js', PSV_ASSETS_URL . 'vendor/js/three.min.js', null, '', true);
-        wp_enqueue_script('browser-js', PSV_ASSETS_URL . 'vendor/js/browser.min.js', null, '', true);
+        // Include Vite assets helper
+        require_once(dirname(__FILE__) . '/includes/ViteAssets.php');
 
-        wp_enqueue_style('photo-sphere-viewer-css', PSV_ASSETS_URL . 'vendor/css/photo-sphere-viewer.min.css', null, '4.6.1');
-        wp_enqueue_script('photo-sphere-viewer', PSV_ASSETS_URL . 'vendor/js/photo-sphere-viewer.min.js', null, '4.6.1', true);
+        $vite = new Includes\ViteAssets(
+            dirname(__FILE__),
+            plugin_dir_url(__FILE__)
+        );
 
-        wp_enqueue_style('psv-custom-css', PSV_ASSETS_URL . 'css/style.css', null, self::VERSION);
-        wp_enqueue_script('psv-custom-js', PSV_ASSETS_URL . 'js/main.js', ['jquery'], self::VERSION, true);
+        $vite->enqueue_assets('psv');
+        // wp_enqueue_style('psv-css', PSV_ASSETS_URL . 'dist/frontend/style.css', [], PSV_VER);
+    }
+
+    /**
+     * Initialize shortcodes
+     */
+    public function init_shortcodes() {
+        require_once(dirname(__FILE__) . '/includes/Shortcode.php');
+        require_once(dirname(__FILE__) . '/includes/ShortcodeManager.php');
+        new Includes\PhotoSphereViewerShortcode();
+        new Includes\ShortcodeManager();
     }
 
     /**
      * ! Widgets Init
      */
     public function init_widgets($widgets_manager) {
-        require(dirname(__FILE__) . '/widgets/widget.php');
+        require_once(dirname(__FILE__) . '/includes/Widget.php');
 
-        $widgets_manager->register(new \Elementor\Photo_Sphere_Viewer());
+        $widgets_manager->register(new Includes\Photo_Sphere_Viewer());
     }
 
     public function xero_photo_sphere_viewer_activate() {
@@ -174,8 +181,8 @@ final class PhotoSphereViewer {
 }
 
 
-PhotoSphereViewer::instance();
+PhotoSphereViewerPlugin::instance();
 // Include the SDK
 // activate and deactivate
-register_activation_hook(__FILE__, array(PhotoSphereViewer::instance(), 'xero_photo_sphere_viewer_activate'));
-register_deactivation_hook(__FILE__, array(PhotoSphereViewer::instance(), 'xero_photo_sphere_viewer_deactivate'));
+register_activation_hook(__FILE__, array(PhotoSphereViewerPlugin::instance(), 'xero_photo_sphere_viewer_activate'));
+register_deactivation_hook(__FILE__, array(PhotoSphereViewerPlugin::instance(), 'xero_photo_sphere_viewer_deactivate'));

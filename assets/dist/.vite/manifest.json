@@ -1,0 +1,38 @@
+{
+  "src/frontend/index-legacy.js": {
+    "file": "frontend/index-legacy.js",
+    "name": "index",
+    "src": "src/frontend/index-legacy.js",
+    "isEntry": true,
+    "imports": [
+      "src/frontend/style-legacy.css"
+    ]
+  },
+  "src/frontend/index.js": {
+    "file": "frontend/index.js",
+    "name": "index",
+    "src": "src/frontend/index.js",
+    "isEntry": true,
+    "css": [
+      "frontend/index.css",
+      "frontend/style.css"
+    ]
+  },
+  "src/frontend/style-legacy.css": {
+    "file": "frontend/style-legacy.js",
+    "name": "style",
+    "src": "src/frontend/style-legacy.css",
+    "isEntry": true
+  },
+  "src/frontend/style.css": {
+    "file": "frontend/style.css",
+    "src": "src/frontend/style.css",
+    "isEntry": true
+  },
+  "vite/legacy-polyfills-legacy": {
+    "file": "frontend/polyfills-legacy.js",
+    "name": "polyfills",
+    "src": "vite/legacy-polyfills-legacy",
+    "isEntry": true
+  }
+}

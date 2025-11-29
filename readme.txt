@@ -1,16 +1,16 @@
 === Photo Sphere Viewer – Render Stunning 360° Panorama Shots ===
 Contributors: wpxero
 Tags: 360, panorama, gallery, 360 degree, virtual tour
-Version: 1.3.3
-Stable tag: 1.3.3
+Version: 2.0.0
+Stable tag: 2.0.0
 Requires PHP: 7.0
 Requires at least: 5.0
-Tested up to: 6.8.3
+Tested up to: 6.9
 License: GPL3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 Donate Link: https://wpxero.com/pricing/
 Elementor requires at least: 3.0
-Elementor tested up to: 3.32.3
+Elementor tested up to: 3.33.2
 
 == Description ==
 📸 **Photo Sphere Viewer** is a powerful WordPress plugin for rendering 360° panoramas from various image and video formats, including JPEG, PNG, and MP4. With compatibility for both Elementor Widgets and Gutenberg Blocks, you can display immersive panoramic experiences anywhere on your WordPress site, whether on posts, pages, widget areas, or WooCommerce product pages. With no coding skills required, it’s easy for anyone to enhance their site with captivating 360° views.
@@ -136,11 +136,14 @@ A: Yes, it is fully responsive and works seamlessly on touch screens.
 4. 📱 **Responsive Preview** – Panorama view on mobile and touch devices.
 
 ==  Upgrade Notice ==
-
-**1.3.3**
-Upgrade to ensure compatibility with the latest WordPress and Elementor versions.
+Upgrade to ensure compatibility with modern  Photo Sphere Viewer
 
 == Changelog ==
+
+## 2.0.0 [29th November 2025]
+- Introduced a shortcode builder.
+- Refined the plugin's codebase.
+- Launched a Pro version.
 
 ## 1.3.3 [01st October 2025]
 - WordPress and Elementor latest version compatibility issue fixed

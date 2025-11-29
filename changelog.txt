@@ -1,3 +1,8 @@
+## 2.0.0 [29th November 2025]
+- Introduced a shortcode builder.
+- Refined the plugin's codebase.
+- Launched a Pro version.
+
 ## 1.3.3 [01st October 2025]
 - WordPress and Elementor latest version compatibility issue fixed
 - upgrade the documentation of the plugin
