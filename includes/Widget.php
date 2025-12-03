@@ -215,7 +215,7 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 'premium_upgrade_notice',
                 [
                     'type' => Controls_Manager::RAW_HTML,
-                    'raw' => '<div style="background: linear-gradient(135deg, #ea6666 0%, #c00cf9 100%); color: white; padding: 15px; border-radius: 8px; margin: 10px 0; text-align: center;"><p style="margin: 0; font-weight: 600;">🚀 ' . __('Unlock Premium Features', 'photo-sphere-viewer') . '</p><p style="margin: 5px 0 0 0; font-size: 13px; opacity: 0.9;">' . __('Get access to advanced navbar controls with the Pro version', 'photo-sphere-viewer') . '</p><a href="#" target="_blank" style="display: inline-block; background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none; margin-top: 8px; font-size: 12px; font-weight: 600;">' . __('Upgrade Now', 'photo-sphere-viewer') . '</a></div>',
+                    'raw' => '<div style="background: linear-gradient(135deg, #ea6666 0%, #c00cf9 100%); color: white; padding: 15px; border-radius: 8px; margin: 10px 0; text-align: center;"><p style="margin: 0; font-weight: 600;">🚀 ' . __('Unlock Premium Features', 'photo-sphere-viewer') . '</p><p style="margin: 5px 0 0 0; font-size: 13px; opacity: 0.9;">' . __('Get access to advanced navbar controls with the Pro version', 'photo-sphere-viewer') . '</p><a href="' . esc_url(get_admin_url(null, 'admin.php?page=photo-sphere-viewer-pricing')) . '" target="_blank" style="display: inline-block; background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none; margin-top: 8px; font-size: 12px; font-weight: 600;">' . __('Upgrade Now', 'photo-sphere-viewer') . '</a></div>',
                 ]
             );
         }
