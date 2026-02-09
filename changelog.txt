@@ -1,3 +1,6 @@
+### 2.0.2 — 09 February 2026
+- Compatibility updates for WordPress 6.9 and Elementor 3.35.3
+- Performance improvements and bug fixes
 
 ### 2.0.1 — 03 December 2025
 - Fixed upgrade notice issue

@@ -2,6 +2,10 @@
 
 namespace PhotoSphereViewer\Includes;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class ViteAssets {
     private $plugin_dir;
     private $plugin_url;
@@ -33,7 +37,7 @@ class ViteAssets {
                 $handle_prefix . '-vite-client',
                 'http://localhost:5173/@vite/client',
                 [],
-                null,
+                PSV_VER,
                 true
             );
 
@@ -41,7 +45,7 @@ class ViteAssets {
                 $handle_prefix . '-main',
                 'http://localhost:5173/src/frontend/index.js',
                 ['jquery'],
-                null,
+                PSV_VER,
                 true
             );
 
@@ -61,7 +65,7 @@ class ViteAssets {
                         $handle_prefix . '-main',
                         $this->plugin_url . '/assets/dist/' . $main_asset['file'],
                         ['jquery'],
-                        null,
+                        PSV_VER,
                         true
                     );
 
@@ -75,7 +79,7 @@ class ViteAssets {
                                 $handle_prefix . '-style',
                                 $this->plugin_url . '/assets/dist/' . $css_file,
                                 [],
-                                null
+                                PSV_VER
                             );
                         }
                     }
@@ -87,7 +91,7 @@ class ViteAssets {
     public function add_module_type($tag, $handle, $src) {
         // Add type="module" to Vite scripts
         if (strpos($handle, 'vite-') !== false || strpos($handle, 'psv-') !== false) {
-            $tag = '<script type="module" src="' . esc_url($src) . '" id="' . $handle . '-js"></script>';
+            $tag = str_replace( ' src=', ' type="module" src=', $tag );
         }
         return $tag;
     }

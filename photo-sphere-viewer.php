@@ -4,7 +4,7 @@
  * Plugin Name: Photo Sphere Viewer
  * Plugin URI: https://wordpress.org/plugins/photo-sphere-viewer/
  * Description: Photo Sphere Viewer renders 360° panoramas shots with Photo Sphere, the new camera mode of Android 4.2 Jelly Bean and above. It also supports cube panoramas.
- * Version: 2.0.1
+ * Version: 2.0.2
  * Author: WPXERO
  * Author URI: https://github.com/wpxero/
  * Text Domain: photo-sphere-viewer
@@ -22,13 +22,13 @@ use PhotoSphereViewer\Includes;
 use Elementor;
 
 if (!defined('ABSPATH')) {
-    exit(__('Direct Access is not allowed', 'photo-sphere-viewer'));
+    exit;
 }
 
 
 
 // Some pre define value for easy use
-define('PSV_VER', '2.0.1');
+define('PSV_VER', '2.0.2');
 define('PSV__FILE__', __FILE__);
 define('PSV_URL', plugins_url('/', PSV__FILE__));
 define('PSV_ASSETS_URL', PSV_URL . 'assets/');
@@ -61,8 +61,6 @@ final class PhotoSphereViewerPlugin {
         $this->setup_freemius_sdk();
         $this->init_shortcodes();
 
-        load_plugin_textdomain('photo-sphere-viewer', false, plugin_dir_path(__FILE__) . '/languages');
-
         // load assets
         add_action('wp_enqueue_scripts', [$this, 'assets_enqueue']);
         add_action('elementor/widgets/register', [$this, 'init_widgets']);
@@ -78,9 +76,9 @@ final class PhotoSphereViewerPlugin {
         if (! function_exists('psv_fs')) {
             // Create a helper function for easy SDK access.
             function psv_fs() {
-                global $psv_fs;
+                global $photo_sphere_viewer_fs;
 
-                if (! isset($psv_fs)) {
+                if (! isset($photo_sphere_viewer_fs)) {
                     // Activate multisite network integration.
                     if (! defined('WP_FS__PRODUCT_21893_MULTISITE')) {
                         define('WP_FS__PRODUCT_21893_MULTISITE', true);
@@ -89,7 +87,7 @@ final class PhotoSphereViewerPlugin {
                     // Include Freemius SDK.
                     require_once dirname(__FILE__) . '/vendor/freemius/wordpress-sdk/start.php';
 
-                    $psv_fs = fs_dynamic_init(array(
+                    $photo_sphere_viewer_fs = fs_dynamic_init(array(
                         'id'                  => '21893',
                         'slug'                => 'photo-sphere-viewer',
                         'premium_slug'        => 'photo-sphere-viewer-pro',
@@ -114,13 +112,13 @@ final class PhotoSphereViewerPlugin {
                     ));
                 }
 
-                return $psv_fs;
+                return $photo_sphere_viewer_fs;
             }
 
             // Init Freemius.
             psv_fs();
             // Signal that SDK was initiated.
-            do_action('psv_fs_loaded');
+            do_action('photo_sphere_viewer_fs_loaded');
         }
     }
 

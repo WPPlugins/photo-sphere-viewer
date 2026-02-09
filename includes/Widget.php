@@ -618,6 +618,7 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 ],
             ],
         ]);
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor's get_render_attribute_string() escapes internally
         printf('<div id="%1$s" %2$s></div>', esc_attr($id), $this->get_render_attribute_string('viewer'));
     }
 }

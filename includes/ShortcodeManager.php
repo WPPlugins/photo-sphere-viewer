@@ -2,6 +2,10 @@
 
 namespace PhotoSphereViewer\Includes;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 /**
  * Shortcode Manager Class
  *
@@ -57,16 +61,24 @@ class ShortcodeManager {
      */
     public function get_shortcodes() {
         // Verify nonce
-        if (!wp_verify_nonce($_POST['nonce'], 'psv_admin_nonce')) {
-            wp_die('Security check failed');
+        if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'psv_admin_nonce' ) ) {
+            wp_die( 'Security check failed' );
         }
 
         global $wpdb;
 
-        $shortcodes = $wpdb->get_results(
-            "SELECT * FROM {$this->table_name} ORDER BY created_at DESC",
-            ARRAY_A
-        );
+        $cache_key  = 'psv_all_shortcodes';
+        $shortcodes = wp_cache_get( $cache_key, 'photo_sphere_viewer' );
+
+        if ( false === $shortcodes ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+            $shortcodes = $wpdb->get_results(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is safe
+                "SELECT * FROM {$this->table_name} ORDER BY created_at DESC",
+                ARRAY_A
+            );
+            wp_cache_set( $cache_key, $shortcodes, 'photo_sphere_viewer' );
+        }
 
         // Decode settings for each shortcode
         foreach ($shortcodes as &$shortcode) {
@@ -98,23 +110,23 @@ class ShortcodeManager {
      */
     public function save_shortcode() {
         // Verify nonce
-        if (!wp_verify_nonce($_POST['nonce'], 'psv_admin_nonce')) {
-            wp_die('Security check failed');
+        if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'psv_admin_nonce' ) ) {
+            wp_die( 'Security check failed' );
         }
 
         global $wpdb;
 
-        $id = isset($_POST['id']) ? intval($_POST['id']) : 0;
-        $name = sanitize_text_field($_POST['name']);
-        $image_id = intval($_POST['image_id']);
-        $image_url = esc_url_raw($_POST['image_url']);
+        $id        = isset( $_POST['id'] ) ? intval( $_POST['id'] ) : 0;
+        $name      = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
+        $image_id  = isset( $_POST['image_id'] ) ? intval( $_POST['image_id'] ) : 0;
+        $image_url = isset( $_POST['image_url'] ) ? esc_url_raw( wp_unslash( $_POST['image_url'] ) ) : '';
 
         // Normalise settings so we always encode a clean associative array
-        $raw_settings = isset($_POST['settings']) ? $_POST['settings'] : array();
+        $raw_settings = isset( $_POST['settings'] ) ? wp_unslash( $_POST['settings'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded and re-encoded below
 
         // If settings came in as a JSON string, decode it first
         if (is_string($raw_settings)) {
-            $decoded = json_decode(wp_unslash($raw_settings), true);
+            $decoded = json_decode($raw_settings, true);
             if (is_array($decoded)) {
                 $raw_settings = $decoded;
             }
@@ -125,11 +137,11 @@ class ShortcodeManager {
             $raw_settings = array();
         }
 
-        $settings = wp_json_encode($raw_settings, JSON_UNESCAPED_SLASHES);
-        $shortcode = sanitize_text_field($_POST['shortcode']);
+        $settings  = wp_json_encode($raw_settings, JSON_UNESCAPED_SLASHES);
+        $shortcode = isset( $_POST['shortcode'] ) ? sanitize_text_field( wp_unslash( $_POST['shortcode'] ) ) : '';
 
         if ($id > 0) {
-            // Update existing shortcode
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table write
             $result = $wpdb->update(
                 $this->table_name,
                 array(
@@ -144,7 +156,7 @@ class ShortcodeManager {
                 array('%d')
             );
         } else {
-            // Insert new shortcode
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table write
             $result = $wpdb->insert(
                 $this->table_name,
                 array(
@@ -158,6 +170,10 @@ class ShortcodeManager {
             );
             $id = $wpdb->insert_id;
         }
+
+        // Invalidate cache after save
+        wp_cache_delete( 'psv_all_shortcodes', 'photo_sphere_viewer' );
+        wp_cache_delete( 'psv_shortcode_' . $id, 'photo_sphere_viewer' );
 
         if ($result !== false) {
             wp_send_json_success(array(
@@ -174,19 +190,24 @@ class ShortcodeManager {
      */
     public function delete_shortcode() {
         // Verify nonce
-        if (!wp_verify_nonce($_POST['nonce'], 'psv_admin_nonce')) {
-            wp_die('Security check failed');
+        if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'psv_admin_nonce' ) ) {
+            wp_die( 'Security check failed' );
         }
 
         global $wpdb;
 
-        $id = intval($_POST['id']);
+        $id = isset( $_POST['id'] ) ? intval( $_POST['id'] ) : 0;
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table delete
         $result = $wpdb->delete(
             $this->table_name,
             array('id' => $id),
             array('%d')
         );
+
+        // Invalidate cache after delete
+        wp_cache_delete( 'psv_all_shortcodes', 'photo_sphere_viewer' );
+        wp_cache_delete( 'psv_shortcode_' . $id, 'photo_sphere_viewer' );
 
         if ($result !== false) {
             wp_send_json_success(__('Shortcode deleted successfully', 'photo-sphere-viewer'));
@@ -200,8 +221,8 @@ class ShortcodeManager {
      */
     public function get_media_images() {
         // Verify nonce
-        if (!wp_verify_nonce($_POST['nonce'], 'psv_admin_nonce')) {
-            wp_die('Security check failed');
+        if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'psv_admin_nonce' ) ) {
+            wp_die( 'Security check failed' );
         }
 
         $args = array(
@@ -241,10 +262,21 @@ class ShortcodeManager {
     public function get_shortcode_by_id($id) {
         global $wpdb;
 
-        $shortcode = $wpdb->get_row(
-            $wpdb->prepare("SELECT * FROM {$this->table_name} WHERE id = %d", $id),
-            ARRAY_A
-        );
+        $cache_key  = 'psv_shortcode_' . intval( $id );
+        $shortcode  = wp_cache_get( $cache_key, 'photo_sphere_viewer' );
+
+        if ( false === $shortcode ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+            $shortcode = $wpdb->get_row(
+                $wpdb->prepare(
+                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is safe
+                    "SELECT * FROM {$this->table_name} WHERE id = %d",
+                    $id
+                ),
+                ARRAY_A
+            );
+            wp_cache_set( $cache_key, $shortcode, 'photo_sphere_viewer' );
+        }
 
         if ($shortcode) {
             $shortcode['settings'] = json_decode($shortcode['settings'], true);
@@ -259,10 +291,18 @@ class ShortcodeManager {
     public function get_all_shortcodes() {
         global $wpdb;
 
-        $shortcodes = $wpdb->get_results(
-            "SELECT * FROM {$this->table_name} ORDER BY created_at DESC",
-            ARRAY_A
-        );
+        $cache_key  = 'psv_all_shortcodes';
+        $shortcodes = wp_cache_get( $cache_key, 'photo_sphere_viewer' );
+
+        if ( false === $shortcodes ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+            $shortcodes = $wpdb->get_results(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is safe
+                "SELECT * FROM {$this->table_name} ORDER BY created_at DESC",
+                ARRAY_A
+            );
+            wp_cache_set( $cache_key, $shortcodes, 'photo_sphere_viewer' );
+        }
 
         foreach ($shortcodes as &$shortcode) {
             $shortcode['settings'] = json_decode($shortcode['settings'], true);
@@ -271,6 +311,3 @@ class ShortcodeManager {
         return $shortcodes;
     }
 }
-
-// Initialize the shortcode manager
-new ShortcodeManager();
