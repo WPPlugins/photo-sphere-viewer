@@ -1,3 +1,6 @@
+### 2.0.3 — 13 February 2026
+- Fixed assets enqueue issue
+
 ### 2.0.2 — 09 February 2026
 - Compatibility updates for WordPress 6.9 and Elementor 3.35.3
 - Performance improvements and bug fixes

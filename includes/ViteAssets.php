@@ -63,7 +63,7 @@ class ViteAssets {
 
                     wp_register_script(
                         $handle_prefix . '-main',
-                        $this->plugin_url . '/assets/dist/' . $main_asset['file'],
+                        $this->plugin_url . 'assets/dist/' . $main_asset['file'],
                         ['jquery'],
                         PSV_VER,
                         true
@@ -77,7 +77,7 @@ class ViteAssets {
                         foreach ($main_asset['css'] as $css_file) {
                             wp_register_style(
                                 $handle_prefix . '-style',
-                                $this->plugin_url . '/assets/dist/' . $css_file,
+                                $this->plugin_url . 'assets/dist/' . $css_file,
                                 [],
                                 PSV_VER
                             );

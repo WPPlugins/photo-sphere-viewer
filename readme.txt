@@ -1,8 +1,8 @@
 === Photo Sphere Viewer – Render Stunning 360° Panorama Shots ===
 Contributors: wpxero
 Tags: 360, panorama, viewer, virtual tour, 3D
-Version: 2.0.2
-Stable tag: 2.0.2
+Version: 2.0.3
+Stable tag: 2.0.3
 Requires PHP: 7.0
 Requires at least: 5.0
 Tested up to: 6.9
@@ -81,6 +81,9 @@ Please update to ensure compatibility with the latest WordPress and Elementor ve
 ---
 
 == Changelog ==
+
+### 2.0.3 — 13 February 2026
+- Fixed assets enqueue issue
 
 ### 2.0.2 — 09 February 2026
 - Compatibility updates for WordPress 6.9 and Elementor 3.35.3
