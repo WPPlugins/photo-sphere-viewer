@@ -2,7 +2,7 @@
 
 namespace PhotoSphereViewer\Includes;
 
-if ( ! defined( 'ABSPATH' ) ) {
+if (! defined('ABSPATH')) {
     exit;
 }
 
@@ -91,7 +91,7 @@ class ViteAssets {
     public function add_module_type($tag, $handle, $src) {
         // Add type="module" to Vite scripts
         if (strpos($handle, 'vite-') !== false || strpos($handle, 'psv-') !== false) {
-            $tag = str_replace( ' src=', ' type="module" src=', $tag );
+            $tag = str_replace(' src=', ' type="module" src=', $tag);
         }
         return $tag;
     }

@@ -5,6 +5,8 @@ namespace PhotoSphereViewer\Includes;
 use Elementor\Controls_Manager;
 use Elementor\Widget_Base;
 use Elementor\Group_Control_Typography;
+use Elementor\Repeater;
+use Elementor\Modules\Promotions\Controls\Promotion_Control;
 
 
 class Photo_Sphere_Viewer extends Widget_Base {
@@ -101,7 +103,7 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 'label'       => __('Caption', 'photo-sphere-viewer'),
                 'label_block' => true,
                 'type'        => Controls_Manager::TEXT,
-                'default'     => __('Bryce Canyon National Park', 'photo-sphere-viewer'),
+                'default'     => __('Photo Sphere Viewer', 'photo-sphere-viewer'),
                 'placeholder' => __('Type your title here', 'photo-sphere-viewer'),
                 'separator'   => 'before',
             ]
@@ -113,8 +115,7 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 'label'       => __('Image', 'photo-sphere-viewer'),
                 'type'        => Controls_Manager::MEDIA,
                 'default'     => [
-                    'url' => PSV_ASSETS_URL . 'img/bryce-canyon-national-park.jpg',
-
+                    'url' => PSV_ASSETS_URL . 'img/sphere.jpg',
                 ],
                 'render_type' => 'template',
             ]
@@ -203,28 +204,17 @@ class Photo_Sphere_Viewer extends Widget_Base {
         $this->add_control(
             'premium_features_heading',
             [
-                'label' => __('Premium Features', 'photo-sphere-viewer') . (!$this->is_pro_activated() ? ' 🔒' : ''),
+                'label' => __('Premium Features', 'photo-sphere-viewer'),
                 'type' => Controls_Manager::HEADING,
                 'separator' => 'before',
             ]
         );
 
-        // Show upgrade notice for non-pro users
-        if (!$this->is_pro_activated()) {
-            $this->add_control(
-                'premium_upgrade_notice',
-                [
-                    'type' => Controls_Manager::RAW_HTML,
-                    'raw' => '<div style="background: linear-gradient(135deg, #ea6666 0%, #c00cf9 100%); color: white; padding: 15px; border-radius: 8px; margin: 10px 0; text-align: center;"><p style="margin: 0; font-weight: 600;">🚀 ' . __('Unlock Premium Features', 'photo-sphere-viewer') . '</p><p style="margin: 5px 0 0 0; font-size: 13px; opacity: 0.9;">' . __('Get access to advanced navbar controls with the Pro version', 'photo-sphere-viewer') . '</p><a href="' . esc_url(get_admin_url(null, 'admin.php?page=photo-sphere-viewer-pricing')) . '" target="_blank" style="display: inline-block; background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none; margin-top: 8px; font-size: 12px; font-weight: 600;">' . __('Upgrade Now', 'photo-sphere-viewer') . '</a></div>',
-                ]
-            );
-        }
-
         $this->add_control(
             'show_move',
             [
-                'label'        => __('Show Move', 'photo-sphere-viewer') . (!$this->is_pro_activated() ? ' 🔒' : ''),
-                'type'         => Controls_Manager::SWITCHER,
+                'label'        => __('Show Move', 'photo-sphere-viewer'),
+                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
@@ -239,8 +229,8 @@ class Photo_Sphere_Viewer extends Widget_Base {
         $this->add_control(
             'show_fullscreen',
             [
-                'label'        => __('Show Fullscreen', 'photo-sphere-viewer') . (!$this->is_pro_activated() ? ' 🔒' : ''),
-                'type'         => Controls_Manager::SWITCHER,
+                'label'        => __('Show Fullscreen', 'photo-sphere-viewer'),
+                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
@@ -255,8 +245,8 @@ class Photo_Sphere_Viewer extends Widget_Base {
         $this->add_control(
             'show_autorotate',
             [
-                'label'        => __('Show Autorotate', 'photo-sphere-viewer') . (!$this->is_pro_activated() ? ' 🔒' : ''),
-                'type'         => Controls_Manager::SWITCHER,
+                'label'        => __('Show Autorotate', 'photo-sphere-viewer'),
+                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
@@ -271,8 +261,8 @@ class Photo_Sphere_Viewer extends Widget_Base {
         $this->add_control(
             'show_description',
             [
-                'label'        => __('Show Description', 'photo-sphere-viewer') . (!$this->is_pro_activated() ? ' 🔒' : ''),
-                'type'         => Controls_Manager::SWITCHER,
+                'label'        => __('Show Description', 'photo-sphere-viewer'),
+                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
@@ -301,6 +291,126 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 ],
             ],
         );
+        // Premium Plugins Heading
+        $this->add_control(
+            'premium_plugins_heading',
+            [
+                'label'     => __('Premium Plugins', 'photo-sphere-viewer'),
+                'type'      => Controls_Manager::HEADING,
+                'separator' => 'before',
+            ]
+        );
+
+        $this->add_control(
+            'enable_compass',
+            [
+                'label'        => __('Compass Overlay', 'photo-sphere-viewer'),
+                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => '',
+                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : __('Show a compass indicator on the viewer.', 'photo-sphere-viewer'),
+            ]
+        );
+
+        $this->add_control(
+            'compass_size',
+            [
+                'label'     => __('Compass Size', 'photo-sphere-viewer'),
+                'type'      => Controls_Manager::NUMBER,
+                'default'   => 120,
+                'min'       => 50,
+                'max'       => 300,
+                'step'      => 10,
+                'condition' => [
+                    'enable_compass' => 'yes',
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'enable_gyroscope',
+            [
+                'label'        => __('Gyroscope (Mobile)', 'photo-sphere-viewer'),
+                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => '',
+                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : __('Enable device orientation control on mobile. Requires HTTPS.', 'photo-sphere-viewer'),
+            ]
+        );
+
+        $this->add_control(
+            'enable_visible_range',
+            [
+                'label'        => __('Restrict Viewing Angle', 'photo-sphere-viewer'),
+                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => '',
+                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : __('Limit horizontal and vertical viewing angles.', 'photo-sphere-viewer'),
+            ]
+        );
+
+        $this->add_control(
+            'visible_range_yaw_min',
+            [
+                'label'     => __('Min Yaw (°)', 'photo-sphere-viewer'),
+                'type'      => Controls_Manager::NUMBER,
+                'default'   => -180,
+                'min'       => -180,
+                'max'       => 180,
+                'condition' => [
+                    'enable_visible_range' => 'yes',
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'visible_range_yaw_max',
+            [
+                'label'     => __('Max Yaw (°)', 'photo-sphere-viewer'),
+                'type'      => Controls_Manager::NUMBER,
+                'default'   => 180,
+                'min'       => -180,
+                'max'       => 180,
+                'condition' => [
+                    'enable_visible_range' => 'yes',
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'visible_range_pitch_min',
+            [
+                'label'     => __('Min Pitch (°)', 'photo-sphere-viewer'),
+                'type'      => Controls_Manager::NUMBER,
+                'default'   => -90,
+                'min'       => -90,
+                'max'       => 90,
+                'condition' => [
+                    'enable_visible_range' => 'yes',
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'visible_range_pitch_max',
+            [
+                'label'     => __('Max Pitch (°)', 'photo-sphere-viewer'),
+                'type'      => Controls_Manager::NUMBER,
+                'default'   => 90,
+                'min'       => -90,
+                'max'       => 90,
+                'condition' => [
+                    'enable_visible_range' => 'yes',
+                ],
+            ]
+        );
+
         $this->add_control(
             'fisheye',
             [
@@ -410,20 +520,26 @@ class Photo_Sphere_Viewer extends Widget_Base {
             ]
         );
         $this->add_control(
-            'default_longitude',
+            'default_yaw',
             [
-                'label'   => __('Default LongiTude', 'photo-sphere-viewer'),
-                'description' => __('Default longitude, between -180 and 180.', 'photo-sphere-viewer'),
+                'label'   => __('Starting Yaw (horizontal)', 'photo-sphere-viewer'),
+                'description' => __('Initial horizontal angle in degrees, between -180 and 180.', 'photo-sphere-viewer'),
                 'type'    => Controls_Manager::NUMBER,
+                'min'     => -180,
+                'max'     => 180,
+                'step'    => 1,
                 'default' => 0,
             ]
         );
         $this->add_control(
-            'default_latitude',
+            'default_pitch',
             [
-                'label'   => __('Default Latitude', 'photo-sphere-viewer'),
-                'description' => __('Default latitude, between -90 and 90.', 'photo-sphere-viewer'),
+                'label'   => __('Starting Pitch (vertical)', 'photo-sphere-viewer'),
+                'description' => __('Initial vertical angle in degrees, between -90 and 90.', 'photo-sphere-viewer'),
                 'type'    => Controls_Manager::NUMBER,
+                'min'     => -90,
+                'max'     => 90,
+                'step'    => 1,
                 'default' => 0,
             ]
         );
@@ -488,6 +604,162 @@ class Photo_Sphere_Viewer extends Widget_Base {
         $this->end_controls_tab();
         $this->end_controls_tabs();
         $this->end_controls_section();
+
+        /**
+         * !Gallery Section
+         */
+        $this->start_controls_section(
+            '_gallery_section',
+            [
+                'label' => __('Gallery', 'photo-sphere-viewer'),
+                'tab'   => Controls_Manager::TAB_CONTENT,
+            ]
+        );
+
+        $this->add_control(
+            'enable_gallery',
+            [
+                'label'        => __('Enable Gallery', 'photo-sphere-viewer'),
+                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => '',
+                'description'  => $this->is_pro_activated() ?   __('Adds a gallery bar at the bottom to switch between multiple panoramas.', 'photo-sphere-viewer') : __('Adds a gallery bar at the bottom to switch between multiple panoramas.', 'photo-sphere-viewer'),
+                'render_type'  => 'template',
+            ]
+        );
+
+        $gallery_repeater = new Repeater();
+
+        $gallery_repeater->add_control(
+            'gallery_item_name',
+            [
+                'label'       => __('Name', 'photo-sphere-viewer'),
+                'type'        => Controls_Manager::TEXT,
+                'default'     => __('Panorama', 'photo-sphere-viewer'),
+                'label_block' => true,
+            ]
+        );
+
+        $gallery_repeater->add_control(
+            'gallery_item_image',
+            [
+                'label'   => __('Panorama Image', 'photo-sphere-viewer'),
+                'type'    => Controls_Manager::MEDIA,
+                'default' => [
+                    'url' => '',
+                ],
+            ]
+        );
+
+        $gallery_repeater->add_control(
+            'gallery_item_thumbnail',
+            [
+                'label'       => __('Thumbnail', 'photo-sphere-viewer'),
+                'type'        => Controls_Manager::MEDIA,
+                'description' => __('Optional. If empty, the panorama image is used.', 'photo-sphere-viewer'),
+                'default'     => [
+                    'url' => '',
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'gallery_items',
+            [
+                'label'       => __('Gallery Items', 'photo-sphere-viewer'),
+                'type'        => Controls_Manager::REPEATER,
+                'fields'      => $gallery_repeater->get_controls(),
+                'default'     => [],
+                'title_field' => '{{{ gallery_item_name }}}',
+                'condition'   => [
+                    'enable_gallery' => 'yes',
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'gallery_visible_on_load',
+            [
+                'label'        => __('Visible On Load', 'photo-sphere-viewer'),
+                'type'         => Controls_Manager::SWITCHER,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => 'yes',
+                'description'  => __('Show the gallery panel when the viewer first loads.', 'photo-sphere-viewer'),
+                'condition'    => [
+                    'enable_gallery' => 'yes',
+                ],
+                'separator'    => 'before',
+            ]
+        );
+
+        $this->add_control(
+            'gallery_hide_on_click',
+            [
+                'label'        => __('Hide On Click', 'photo-sphere-viewer'),
+                'type'         => Controls_Manager::SWITCHER,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => 'yes',
+                'description'  => __('Hide the gallery after clicking an item.', 'photo-sphere-viewer'),
+                'condition'    => [
+                    'enable_gallery' => 'yes',
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'gallery_navigation_arrows',
+            [
+                'label'        => __('Navigation Arrows', 'photo-sphere-viewer'),
+                'type'         => Controls_Manager::SWITCHER,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => '',
+                'description'  => __('Show left/right arrows on the gallery bar.', 'photo-sphere-viewer'),
+                'condition'    => [
+                    'enable_gallery' => 'yes',
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'gallery_thumb_width',
+            [
+                'label'     => __('Thumbnail Width', 'photo-sphere-viewer'),
+                'type'      => Controls_Manager::NUMBER,
+                'default'   => 200,
+                'min'       => 50,
+                'max'       => 500,
+                'step'      => 10,
+                'condition' => [
+                    'enable_gallery' => 'yes',
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'gallery_thumb_height',
+            [
+                'label'     => __('Thumbnail Height', 'photo-sphere-viewer'),
+                'type'      => Controls_Manager::NUMBER,
+                'default'   => 100,
+                'min'       => 50,
+                'max'       => 300,
+                'step'      => 10,
+                'condition' => [
+                    'enable_gallery' => 'yes',
+                ],
+            ]
+        );
+
+        $this->end_controls_section();
+
         $this->start_controls_section(
             /**
              * ! Style Section
@@ -582,9 +854,30 @@ class Photo_Sphere_Viewer extends Widget_Base {
             if (isset($settings['show_download']) && $settings['show_download']) $navbar_enabled[] = 'download';
         }
 
+        // Add 'gallery' to navbar when gallery is enabled
+        if (isset($settings['enable_gallery']) && $settings['enable_gallery'] === 'yes') {
+            $navbar_enabled[] = 'gallery';
+        }
+
         $navbar_options = implode(',', $navbar_enabled);
         $this->add_render_attribute('viewer', 'class', 'photo-sphere-viewer viewer');
         $id = wp_unique_id('psv-container-');
+
+        // Build gallery items array for JS
+        $gallery_items = [];
+        if (isset($settings['enable_gallery']) && $settings['enable_gallery'] === 'yes' && !empty($settings['gallery_items'])) {
+            foreach ($settings['gallery_items'] as $index => $item) {
+                if (empty($item['gallery_item_image']['url'])) continue;
+                $gallery_items[] = [
+                    'id'        => 'gallery-item-' . $index,
+                    'name'      => $item['gallery_item_name'],
+                    'panorama'  => $item['gallery_item_image']['url'],
+                    'thumbnail' => !empty($item['gallery_item_thumbnail']['url'])
+                        ? $item['gallery_item_thumbnail']['url']
+                        : $item['gallery_item_image']['url'],
+                ];
+            }
+        }
 
         $this->add_render_attribute([
             'viewer' => [
@@ -598,11 +891,11 @@ class Photo_Sphere_Viewer extends Widget_Base {
                         'minFov'              => $min_fov, //1 to 179
                         'maxFov'              => $max_fov, //1 to 179
                         'defaultZoomLvl'      => $default_zoom_level,
-                        'defaultLong'         => $default_longitude,
-                        'defaultLat'          => $default_latitude,
+                        'defaultYaw'          => $default_yaw . 'deg',
+                        'defaultPitch'        => $default_pitch . 'deg',
                         'longitudeRange'      => $longitude_range,
                         'latitudeRange'       => $latitude_range,
-                        'autorotateDelay'     => $auto_rotate_delay,
+                        // 'autostartDelay'     => $auto_rotate_delay,
                         'fisheye'             => ('yes' === $fisheye) ? true : false,
                         'mousewheel'          => ('yes' === $mousewheel) ? true : false,
                         'mousewheelCtrlKey'   => ('yes' === $mousewheel_ctrl_key) ? true : false,
@@ -611,9 +904,35 @@ class Photo_Sphere_Viewer extends Widget_Base {
                         'captureCursor'       => ('yes' === $capture_cursor) ? true : false,
                         // advanced
                         'moveSpeed'           => $move_speed,
-                        'mousewheelSpeed'     => $mouse_wheel_speed,
-                        'zoomButtonIncrement' => $zoom_button_increment,
+                        // 'mousewheelSpeed'     => $mouse_wheel_speed,
+                        // 'zoomButtonIncrement' => $zoom_button_increment,
                         'canvasBackground'    => '#333',
+                        // Premium plugins (only output config when pro is active)
+                        'compassPlugin'       => ($this->is_pro_activated() && isset($settings['enable_compass']) && $settings['enable_compass'] === 'yes') ? [
+                            'size' => (isset($settings['compass_size']) ? (int) $settings['compass_size'] : 120) . 'px',
+                        ] : null,
+                        'gyroscopePlugin'     => ($this->is_pro_activated() && isset($settings['enable_gyroscope']) && $settings['enable_gyroscope'] === 'yes') ? true : null,
+                        'visibleRangePlugin'  => ($this->is_pro_activated() && isset($settings['enable_visible_range']) && $settings['enable_visible_range'] === 'yes') ? [
+                            'horizontalRange' => [
+                                (isset($settings['visible_range_yaw_min']) ? (int) $settings['visible_range_yaw_min'] : -180) . 'deg',
+                                (isset($settings['visible_range_yaw_max']) ? (int) $settings['visible_range_yaw_max'] : 180) . 'deg',
+                            ],
+                            'verticalRange' => [
+                                (isset($settings['visible_range_pitch_min']) ? (int) $settings['visible_range_pitch_min'] : -90) . 'deg',
+                                (isset($settings['visible_range_pitch_max']) ? (int) $settings['visible_range_pitch_max'] : 90) . 'deg',
+                            ],
+                        ] : null,
+                        // Gallery plugin config
+                        'galleryPlugin'       => !empty($gallery_items) ? [
+                            'items'            => $gallery_items,
+                            'visibleOnLoad'    => isset($settings['gallery_visible_on_load']) && $settings['gallery_visible_on_load'] === 'yes',
+                            'hideOnClick'      => isset($settings['gallery_hide_on_click']) && $settings['gallery_hide_on_click'] === 'yes',
+                            'navigationArrows' => isset($settings['gallery_navigation_arrows']) && $settings['gallery_navigation_arrows'] === 'yes',
+                            'thumbnailSize'    => [
+                                'width'  => isset($settings['gallery_thumb_width']) ? (int) $settings['gallery_thumb_width'] : 200,
+                                'height' => isset($settings['gallery_thumb_height']) ? (int) $settings['gallery_thumb_height'] : 100,
+                            ],
+                        ] : null,
                     ])),
                 ],
             ],

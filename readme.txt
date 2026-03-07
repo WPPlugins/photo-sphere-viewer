@@ -1,127 +1,244 @@
-=== Photo Sphere Viewer – Render Stunning 360° Panorama Shots ===
+=== Photo Sphere Viewer – 360° Panorama, Virtual Tour & 360 Video for WordPress ===
 Contributors: wpxero
-Tags: 360, panorama, viewer, virtual tour, 3D
-Version: 2.0.3
-Stable tag: 2.0.3
+Tags: 360 panorama, virtual tour, 360 video, panorama viewer, photo sphere
+Version: 2.1.0
+Stable tag: 2.1.0
 Requires PHP: 7.0
 Requires at least: 5.0
 Tested up to: 6.9
 License: GPL-3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Donate link: https://wpxero.com/pricing/
+Donate link: https://wpxero.com/plugins/photo-sphere-viewer/pricing/
 Elementor requires at least: 3.0
-Elementor tested up to: 3.35.3
+Elementor tested up to: 3.35.5
 
-Render immersive 360° panoramic photos with ease using Elementor, Gutenberg, or shortcodes.
+Display 360° panoramas, virtual tours & 360 videos on WordPress with Elementor, Gutenberg, or shortcodes. No coding needed.
 
 == Description ==
-📸 **Photo Sphere Viewer** is a lightweight yet powerful WordPress plugin for displaying immersive **360° panoramic photos and videos**. It supports multiple formats including JPEG, PNG, and MP4, allowing you to embed high-quality virtual tours across your entire website.
 
-Designed for both **Elementor** and **Gutenberg**, the plugin enables creators, photographers, agencies, and developers to showcase interactive panoramic experiences without writing a single line of code.
+### The Best 360° Panorama & Virtual Tour Plugin for WordPress
 
-### ✨ Key Features
-- **Elementor Widget + Gutenberg Block Support**
-  Seamlessly add 360° panoramas using your favorite editor.
+**Photo Sphere Viewer** lets you embed stunning **360° panoramic images**, interactive **virtual tours**, and immersive **360° videos** directly into any WordPress page. Works seamlessly with **Elementor**, **Gutenberg**, and **shortcodes** — no coding required.
 
-- **Interactive & Responsive**
-  Smooth performance on desktops, tablets, and mobile devices.
-
-- **Customizable Controls**
-  Adjust zoom, field of view, autorotation, movement speed, and more.
-
-- **Flexible Display Options**
-  Add panoramas to posts, pages, Elementor templates, widget areas, or WooCommerce product pages.
-
-- **Optimized & Lightweight**
-  Minimal scripts and clean implementation for fast loading.
-
-- **Beginner-Friendly**
-  No coding required — configure your entire viewer visually.
+Whether you're a real estate agent showcasing properties, a hotel owner offering room previews, a photographer displaying panoramic portfolios, or a travel blogger sharing immersive experiences — Photo Sphere Viewer is built for you.
 
 ---
 
-== How It Works ==
-### 📌 Using Elementor
-1. Open the Elementor editor.
-2. Drag & drop the **Photo Sphere Viewer** widget.
-3. Upload your panorama and customize display settings, controls, and styling.
+### 360° Panorama Viewer
 
-### 📌 Using Gutenberg
-Insert the **Photo Sphere Viewer Block**, upload an image/video, and configure your options from the sidebar panel.
+Upload any equirectangular panorama image (JPEG, PNG) and display it as a fully interactive 360° viewer. Visitors can drag, zoom, and explore the scene on any device.
+
+- Drag-to-explore with mouse or touch gestures
+- Pinch-to-zoom on mobile devices
+- Configurable field of view, zoom limits, and movement speed
+- Auto-rotation with adjustable delay and speed
+- Set a custom starting position (yaw & pitch angles)
+- Fullscreen mode
+
+### Virtual Tour Builder
+
+Create multi-scene virtual tours with linked navigation between panoramas. Add 3D arrow hotspots so visitors can walk through spaces scene by scene — perfect for real estate walkthroughs, museum tours, hotel lobbies, and campus maps.
+
+- Unlimited scenes per tour
+- 3D navigation arrows between scenes
+- Per-scene starting position (yaw/pitch)
+- Scene gallery thumbnail bar (Pro)
+- Compass widget overlay (Pro)
+- Works in both the Elementor widget and the `[psv_tour]` shortcode
+
+### 360° Video Player
+
+Embed 360-degree videos and let viewers look around while the video plays. Ideal for immersive travel videos, event recordings, and cinematic VR content.
+
+- Supports MP4 and common web video formats
+- Play/pause, seek, and volume controls in the navbar
+- Muted autoplay option (Pro)
+- Loop playback (Pro)
+- Works in both the Elementor widget and the `[psv_video]` shortcode
+
+### Gallery Plugin
+
+Display a thumbnail gallery bar below the viewer so visitors can switch between multiple panoramas or tour scenes instantly.
+
+- Gallery bar with scene thumbnails
+- Click-to-navigate between panoramas
+- Configurable thumbnail size
+- Auto-hide on click option
+
+---
+
+### All Features at a Glance
+
+- **Elementor Widgets** — Dedicated widgets for panorama, virtual tour, and 360° video
+- **Gutenberg Block** — Native block editor support
+- **Shortcode Builder** — Visual admin panel to create and manage `[psv]`, `[psv_tour]`, and `[psv_video]` shortcodes
+- **Fully Responsive** — Works on desktops, tablets, and mobile phones
+- **Touch Optimized** — Smooth drag and pinch-to-zoom on all touch devices
+- **Customizable Navbar** — Toggle zoom, caption, fullscreen, autorotate, and download buttons
+- **Style Controls** — Customize navbar background, caption color, and typography
+- **Starting Position** — Set the default yaw (horizontal) and pitch (vertical) viewing angle
+- **Canvas Background** — Set a custom background color behind the panorama
+- **Mouse & Touch Options** — Enable/disable mouse wheel zoom, drag movement, two-finger touch, Ctrl+scroll, and cursor capture
+- **Lightweight** — Optimized build with minimal footprint for fast page loads
+- **Developer Friendly** — Clean shortcode API with full attribute control
+
+---
+
+### Pro Features
+
+Unlock advanced capabilities with [Photo Sphere Viewer Pro](https://wpxero.com/plugins/photo-sphere-viewer/pricing/):
+
+- Zoom, fullscreen, download, and autorotate navbar controls
+- Gallery plugin for panorama and tour viewers
+- Compass overlay widget
+- Gyroscope support for mobile VR-like experiences
+- Visible range restriction (limit horizontal and vertical viewing angles)
+- 360° video autoplay and loop
+- Priority support
+
+---
+
+### Perfect For
+
+- **Real Estate** — Virtual property tours, open house walkthroughs
+- **Hotels & Hospitality** — Room previews, lobby tours, resort showcases
+- **Photography** — 360° panoramic photo portfolios
+- **Travel & Tourism** — Destination previews, city tours, landmark explorations
+- **Education** — Campus tours, museum exhibits, lab walkthroughs
+- **E-Commerce** — 360° product views on WooCommerce pages
+- **Events** — Venue tours, wedding location showcases, conference halls
+
+---
+
+== Installation ==
+
+1. Upload the `photo-sphere-viewer` folder to `/wp-content/plugins/`, or install directly from the WordPress plugin directory.
+2. Activate the plugin through the **Plugins** menu.
+3. Use the **Elementor widget**, **Gutenberg block**, or **shortcode builder** (under the Photo Sphere Viewer admin menu) to add 360° content to your site.
+
+== How It Works ==
+
+### Using Elementor
+1. Open the Elementor editor.
+2. Search for **Photo Sphere Viewer**, **PSV Virtual Tour**, or **PSV 360° Video** in the widget panel.
+3. Drag the widget into your layout.
+4. Upload your panorama image or video and configure display settings, navbar controls, and styling.
+
+### Using Gutenberg
+Insert the **Photo Sphere Viewer** block, upload your panorama, and configure options from the sidebar panel.
+
+### Using Shortcodes
+Use the built-in **Shortcode Builder** from the admin menu to visually create shortcodes, or write them manually:
+
+**Basic panorama:**
+`[psv image="https://example.com/panorama.jpg" width="100" height="80"]`
+
+**Virtual tour:**
+`[psv_tour scenes='[{"name":"Lobby","panorama":"lobby.jpg","links":"2"},{"name":"Room","panorama":"room.jpg","links":"1"}]']`
+
+**360° video:**
+`[psv_video src="https://example.com/360-video.mp4" muted="yes"]`
 
 ---
 
 == Frequently Asked Questions ==
 
-**1. Which file types are supported?**
-Photo Sphere Viewer supports JPEG, PNG, MP4, and other common panoramic formats.
+= What image formats does the 360° panorama viewer support? =
+Photo Sphere Viewer supports equirectangular panorama images in JPEG and PNG formats. For 360° video, MP4 and other common web video formats are supported.
 
-**2. Do I need Elementor to use this plugin?**
-No. It works with **both Elementor and Gutenberg**, or anywhere shortcodes are supported.
+= Do I need Elementor to use this plugin? =
+No. The plugin works with **Elementor**, **Gutenberg**, and **shortcodes**. You can embed 360° panoramas anywhere shortcodes are supported — posts, pages, widget areas, and WooCommerce product descriptions.
 
-**3. Is the viewer mobile-friendly?**
-Yes. The viewer is fully responsive and optimized for touch interactions.
+= Is the 360° viewer mobile-friendly? =
+Yes. The viewer is fully responsive with touch-optimized controls including drag-to-explore and pinch-to-zoom. It works on all modern smartphones and tablets.
 
-**4. Does it support virtual tour controls?**
-Yes. You can enable/disable navigation controls, zoom, field of view, autorotation, toolbar items, and more.
+= Can I create a virtual tour with multiple scenes? =
+Yes. Version 2.1.0 introduced full virtual tour support. You can add unlimited scenes, link them with 3D navigation arrows, and set per-scene starting positions. Available as both an Elementor widget and the `[psv_tour]` shortcode.
+
+= Can I embed 360° videos? =
+Yes. Use the 360° Video widget in Elementor or the `[psv_video]` shortcode to embed interactive 360-degree videos with play/pause, seek, and volume controls.
+
+= How do I set the starting viewing angle? =
+Each panorama and tour scene supports a **starting yaw** (horizontal angle, -180° to 180°) and **starting pitch** (vertical angle, -90° to 90°). Set these in the Elementor widget controls or via shortcode attributes (`default_yaw` and `default_pitch`).
+
+= Does it work with WooCommerce? =
+Yes. You can add 360° panoramas or virtual tours to WooCommerce product pages using shortcodes or Elementor templates.
+
+= What is the difference between Free and Pro? =
+The free version includes the full 360° panorama viewer, virtual tour with 3D arrows, 360° video playback, caption navbar, and shortcode builder. Pro unlocks zoom/fullscreen/download navbar controls, gallery bar, compass overlay, gyroscope support, visible range restriction, video autoplay/loop, and priority support.
+
+= Does it support Google Street View or Photo Sphere XMP metadata? =
+Yes. Any equirectangular image — including those captured with Google Street View, Ricoh Theta, Insta360, or similar 360° cameras — works out of the box.
 
 ---
 
 == Screenshots ==
-1. Panorama embedded using the Elementor widget
-2. Elementor settings panel for customizing the viewer
-3. Gutenberg block example
-4. Responsive mobile preview
+1. 360° panorama embedded using the Elementor widget
+2. Elementor widget settings panel with full customization options
+3. Virtual tour with 3D navigation arrows between scenes
+4. 360° video player with playback controls
+5. Shortcode builder admin interface
+6. Responsive mobile preview with touch controls
 
 ---
 
 == Upgrade Notice ==
-Please update to ensure compatibility with the latest WordPress and Elementor versions, along with improved performance and stability.
-
----
+= 2.1.0 =
+Major update! Added virtual tour builder, 360° video player, and gallery support for both widgets and shortcodes. Includes Elementor 3.35.5 bug fixes and performance optimizations.
 
 == Changelog ==
 
-### 2.0.3 — 13 February 2026
-- Fixed assets enqueue issue
+#### 2.1.0 [March 07, 2026]
+- Added: Virtual tour support for both widget and shortcode implementations
+- Added: 360° video playback support for widget and shortcode
+- Added: Gallery view support for widget and shortcode
+- Added: Starting position (yaw/pitch) controls for panorama and tour scenes
+- Improved: Compatibility with WordPress 6.9 and Elementor 3.35.5
+- Improved: Performance optimizations for faster panorama rendering
+- Fixed: Image display issue in Elementor 3.35.5 when placing widget inside columns
+- Fixed: Multiple Photo Sphere Viewer widgets rendering incorrectly within the same section in editor mode
+- Fixed: Duplicate frontend initialization on Elementor pages
+- Fixed: Various minor bug fixes and stability improvements
 
-### 2.0.2 — 09 February 2026
-- Compatibility updates for WordPress 6.9 and Elementor 3.35.3
-- Performance improvements and bug fixes
+#### 2.0.3 [February 13, 2026]
+- Fixed: Assets enqueue issue
 
-### 2.0.1 — 03 December 2025
-- Fixed upgrade notice issue
-- Added Pro version pricing link
-- Improved compatibility with latest WordPress & Elementor versions
+#### 2.0.2 [February 09, 2026]
+- Improved: Compatibility updates for WordPress 6.9 and Elementor 3.35.3
+- Improved: Performance improvements and bug fixes
 
-### 2.0.0 — 29 November 2025
-- Introduced shortcode builder
-- Refactored codebase for improved performance
-- Launched Pro version
+#### 2.0.1 [December 03, 2025]
+- Fixed: Upgrade notice issue
+- Added: Pro version pricing link
+- Improved: Compatibility with latest WordPress & Elementor versions
 
-### 1.3.3 — 01 October 2025
-- Compatibility updates
-- Documentation improvements
+#### 2.0.0 [November 29, 2025]
+- Added: Shortcode builder
+- Improved: Refactored codebase for improved performance
+- Added: Pro version
 
-### 1.3.2 — 01 May 2025
-- Compatibility updates
+#### 1.3.3 [October 01, 2025]
+- Improved: Compatibility updates
+- Improved: Documentation improvements
 
-### 1.3.1 — 21 December 2024
-- System improvements
-- Compatibility updates
+#### 1.3.2 [May 01, 2025]
+- Improved: Compatibility updates
 
-### 1.3.0 — 09 October 2024
-- Compatibility updates
+#### 1.3.1 [December 21, 2024]
+- Improved: System improvements
+- Improved: Compatibility updates
 
-### 1.2.0 — 09 October 2023
-- Compatibility updates
+#### 1.3.0 [October 09, 2024]
+- Improved: Compatibility updates
 
-### 1.1.0 — 15 March 2023
-- Elementor compatibility update
+#### 1.2.0 [October 09, 2023]
+- Improved: Compatibility updates
 
-### 1.0.1 — 15 May 2022
-- Shortcode feature added
+#### 1.1.0 [March 15, 2023]
+- Improved: Elementor compatibility update
 
-### 1.0.0 — 06 February 2022
+#### 1.0.1 [May 15, 2022]
+- Added: Shortcode feature
+
+#### 1.0.0 [February 06, 2022]
 - Initial release
-

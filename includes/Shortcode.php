@@ -6,30 +6,48 @@ class PhotoSphereViewerShortcode {
 
     private static $instance_count = 0;
 
-    public function __construct() {
-        add_shortcode('photo_sphere_viewer', array($this, 'render_shortcode'));
-        add_shortcode('psv', array($this, 'render_shortcode')); // Short alias
+    private function is_pro_activated() {
+        return defined('PHOTO_SPHERE_VIEWER_PRO_VERSION') || class_exists('PhotoSphereViewerPro\\Plugin');
     }
 
+    public function __construct() {
+        add_shortcode('photo_sphere_viewer', array($this, 'render_shortcode'));
+        add_shortcode('psv', array($this, 'render_shortcode'));
+        add_shortcode('psv_tour', array($this, 'render_tour_shortcode'));
+        add_shortcode('psv_video', array($this, 'render_video_shortcode'));
+    }
+
+    /**
+     * =========================================================================
+     * [psv] / [photo_sphere_viewer] — Basic panorama viewer (free + premium)
+     * =========================================================================
+     *
+     * Gallery attrs:  gallery (JSON), gallery_visible, gallery_hide_on_click,
+     *                 gallery_arrows, gallery_thumb_width, gallery_thumb_height
+     *
+     * Premium attrs:  compass, compass_size, gyroscope,
+     *                 visible_range_yaw, visible_range_pitch
+     */
     public function render_shortcode($atts, $content = null) {
         wp_enqueue_script('psv-main');
         wp_enqueue_style('psv-style');
         self::$instance_count++;
 
-        // Default attributes
         $default = [
             'id'                     => '',
             'class'                  => '',
-            'image'                  => PSV_ASSETS_URL . 'img/bryce-canyon-national-park.jpg',
-            'caption'                => esc_html__('From shortcodes', 'photo-sphere-viewer'),
+            'image'                  => PSV_ASSETS_URL . 'img/sphere.jpg',
+            'caption'                => esc_html__('Photo Sphere Viewer', 'photo-sphere-viewer'),
             'navbar'                 => 'autorotate,download,caption,fullscreen',
-            'width'                  => 100, //vw
-            'height'                 => 80, //vh
+            'width'                  => 100,
+            'height'                 => 80,
             'min_fov'                => 30,
             'max_fov'                => 90,
             'default_zoom_lavel'     => 50,
-            'default_longitude'      => 0,
-            'default_latitude'       => 0,
+            'default_yaw'            => 0,
+            'default_pitch'          => 0,
+            'default_longitude'      => null,
+            'default_latitude'       => null,
             'longitude_range'        => 0,
             'latitude_range'         => 0,
             'autorotate_delay'       => '',
@@ -44,45 +62,393 @@ class PhotoSphereViewerShortcode {
             'mouse_wheel_speed'      => 1,
             'zoom_button_increment'  => 2,
             'canvas_background'      => '#333',
+            // Gallery
+            'gallery'                => '',
+            'gallery_visible'        => 'yes',
+            'gallery_hide_on_click'  => 'yes',
+            'gallery_arrows'         => 'no',
+            'gallery_thumb_width'    => 200,
+            'gallery_thumb_height'   => 100,
+            // Premium plugins
+            'compass'                => 'no',
+            'compass_size'           => 120,
+            'gyroscope'              => 'no',
+            'visible_range_yaw'      => '',
+            'visible_range_pitch'    => '',
         ];
 
-        $atts             = shortcode_atts($default, $atts, 'photo_sphere_viewer');
-        $id               = wp_unique_id('xero-psv-container-');
-        $navbar_options   = explode(',', $atts['navbar']);
-        $autorotate       = ($atts['autorotate_delay'] !== '') ? $atts['autorotate_delay'] : false;
+        $atts = shortcode_atts($default, $atts, 'photo_sphere_viewer');
+
+        // Backward compat
+        if ($atts['default_longitude'] !== null && $atts['default_yaw'] == 0) {
+            $atts['default_yaw'] = $atts['default_longitude'];
+        }
+        if ($atts['default_latitude'] !== null && $atts['default_pitch'] == 0) {
+            $atts['default_pitch'] = $atts['default_latitude'];
+        }
+
+        $id             = wp_unique_id('xero-psv-container-');
+        $navbar_options = array_map('trim', explode(',', $atts['navbar']));
+        $autorotate     = ($atts['autorotate_delay'] !== '') ? $atts['autorotate_delay'] : false;
         $autorotate_speed = ($atts['autorotate_speed'] !== '') ? (float) ($atts['autorotate_speed'] / 100) : 0.2;
-        $data_settings    = [
-            wp_json_encode(array_filter([
-                'container'           => $id,
-                'panorama'            => $atts['image'],
-                'caption'             => [$atts['caption']],
-                'navbar'              => $navbar_options,
-                'size'                => [
-                    'width'  => $atts['width'] . '%',
-                    'height' => $atts['height'] . 'vh',
-                ],
-                'minFov'              => $atts['min_fov'],
-                'maxFov'              => $atts['max_fov'],
-                'defaultZoomLvl'      => $atts['default_zoom_lavel'],
 
-                'defaultLong'         => $atts['default_longitude'],
-                'defaultLat'          => $atts['default_latitude'],
-                'longitudeRange'      => $atts['longitude_range'],
-                'latitudeRange'       => $atts['latitude_range'],
-                'autorotateDelay'     => $autorotate,
-                'autorotateSpeed'     => $autorotate_speed,
-                'fisheye'             => ('yes' === $atts['fish_eye']) ? true : false,
-                'mousewheel'          => ('yes' === $atts['mouse_wheel']) ? true : false,
-                'mousewheelCtrlKey'   => ('yes' === $atts['mousewheel_ctrl_key']) ? true : false,
-                'mousemove'           => ('yes' === $atts['mouse_move']) ? true : false,
-                'touchmoveTwoFingers' => ('yes' === $atts['touch_move_two_fingers']) ? true : false,
-                'captureCursor'       => ('yes' === $atts['capture_cursor']) ? true : false,
-                'moveSpeed'           => $atts['move_speed'],
-                'mousewheelSpeed'     => $atts['mouse_wheel_speed'],
-                'zoomButtonIncrement' => $atts['zoom_button_increment'],
-                'canvasBackground'    => $atts['canvas_background'],
-            ])),
+        // ── Gallery plugin ──
+        $gallery_plugin = null;
+        if (!empty($atts['gallery'])) {
+            $gallery_items_raw = json_decode(wp_unslash($atts['gallery']), true);
+            if (is_array($gallery_items_raw) && count($gallery_items_raw)) {
+                $gallery_items = [];
+                foreach ($gallery_items_raw as $i => $item) {
+                    if (empty($item['panorama'])) continue;
+                    $gallery_items[] = [
+                        'id'        => 'gallery-' . ($i + 1),
+                        'name'      => $item['name'] ?? ('Panorama ' . ($i + 1)),
+                        'panorama'  => $item['panorama'],
+                        'thumbnail' => $item['thumbnail'] ?? $item['panorama'],
+                    ];
+                }
+                if (!empty($gallery_items)) {
+                    $navbar_options[] = 'gallery';
+                    $gallery_plugin = [
+                        'items'            => $gallery_items,
+                        'visibleOnLoad'    => ('yes' === $atts['gallery_visible']),
+                        'hideOnClick'      => ('yes' === $atts['gallery_hide_on_click']),
+                        'navigationArrows' => ('yes' === $atts['gallery_arrows']),
+                        'thumbnailSize'    => [
+                            'width'  => (int) $atts['gallery_thumb_width'],
+                            'height' => (int) $atts['gallery_thumb_height'],
+                        ],
+                    ];
+                }
+            }
+        }
+
+        // ── Premium plugins (only when pro is active) ──
+        $compass_plugin = null;
+        $gyroscope_plugin = null;
+        $visible_range_plugin = null;
+
+        if ($this->is_pro_activated()) {
+            if ('yes' === $atts['compass']) {
+                $compass_plugin = [
+                    'size' => (int) $atts['compass_size'] . 'px',
+                ];
+            }
+            if ('yes' === $atts['gyroscope']) {
+                $gyroscope_plugin = true;
+            }
+            if (!empty($atts['visible_range_yaw']) || !empty($atts['visible_range_pitch'])) {
+                $vr = [];
+                if (!empty($atts['visible_range_yaw'])) {
+                    $parts = array_map('trim', explode(',', $atts['visible_range_yaw']));
+                    if (count($parts) === 2) {
+                        $vr['horizontalRange'] = [$parts[0] . 'deg', $parts[1] . 'deg'];
+                    }
+                }
+                if (!empty($atts['visible_range_pitch'])) {
+                    $parts = array_map('trim', explode(',', $atts['visible_range_pitch']));
+                    if (count($parts) === 2) {
+                        $vr['verticalRange'] = [$parts[0] . 'deg', $parts[1] . 'deg'];
+                    }
+                }
+                if (!empty($vr)) {
+                    $visible_range_plugin = $vr;
+                }
+            }
+        }
+
+        $data = array_filter([
+            'container'           => $id,
+            'panorama'            => $atts['image'],
+            'caption'             => [$atts['caption']],
+            'navbar'              => $navbar_options,
+            'size'                => [
+                'width'  => $atts['width'] . '%',
+                'height' => $atts['height'] . 'vh',
+            ],
+            'minFov'              => $atts['min_fov'],
+            'maxFov'              => $atts['max_fov'],
+            'defaultZoomLvl'      => $atts['default_zoom_lavel'],
+            'defaultYaw'          => $atts['default_yaw'] . 'deg',
+            'defaultPitch'        => $atts['default_pitch'] . 'deg',
+            'longitudeRange'      => $atts['longitude_range'],
+            'latitudeRange'       => $atts['latitude_range'],
+            'autostartDelay'      => $autorotate,
+            'autorotateSpeed'     => $autorotate_speed,
+            'fisheye'             => ('yes' === $atts['fish_eye']) ? true : false,
+            'mousewheel'          => ('yes' === $atts['mouse_wheel']) ? true : false,
+            'mousewheelCtrlKey'   => ('yes' === $atts['mousewheel_ctrl_key']) ? true : false,
+            'mousemove'           => ('yes' === $atts['mouse_move']) ? true : false,
+            'touchmoveTwoFingers' => ('yes' === $atts['touch_move_two_fingers']) ? true : false,
+            'captureCursor'       => ('yes' === $atts['capture_cursor']) ? true : false,
+            'moveSpeed'           => $atts['move_speed'],
+            'mousewheelSpeed'     => $atts['mouse_wheel_speed'],
+            'canvasBackground'    => $atts['canvas_background'],
+            // Plugins
+            'galleryPlugin'       => $gallery_plugin,
+            'compassPlugin'       => $compass_plugin,
+            'gyroscopePlugin'     => $gyroscope_plugin,
+            'visibleRangePlugin'  => $visible_range_plugin,
+        ]);
+
+        $json = wp_json_encode($data);
+
+        return "<div class='xero-psv-container'><div id='" . esc_attr($id) . "' data-settings='" . esc_attr($json) . "'></div></div>";
+    }
+
+    /**
+     * =========================================================================
+     * [psv_tour] — Virtual Tour shortcode (freemium)
+     * =========================================================================
+     *
+     * Attributes:
+     *   scenes       — Required JSON array of scene objects:
+     *                   [{"name":"…","panorama":"url","thumbnail":"url",
+     *                     "caption":"…","yaw":0,"pitch":0,
+     *                     "links":"2,3","link_yaws":"80,270"}]
+     *   start_scene  — 1-indexed scene number (default 1)
+     *   render_mode  — "3d" or "markers" (default "3d") [Pro]
+     *   gallery      — Show gallery bar: yes/no (default yes) [Pro]
+     *   compass      — Show compass: yes/no (default no) [Pro]
+     *   navbar       — Comma-separated navbar items
+     *   width        — Container width in % (default 100)
+     *   height       — Container height in vh (default 80)
+     *
+     * Free: basic tour with scenes, navigation, caption navbar
+     * Pro:  gallery, compass, render_mode, zoom, fullscreen
+     *
+     * Example:
+     *   [psv_tour scenes='[{"name":"Lobby","panorama":"lobby.jpg","links":"2"},
+     *   {"name":"Room","panorama":"room.jpg","links":"1"}]']
+     */
+    public function render_tour_shortcode($atts, $content = null) {
+        wp_enqueue_script('psv-main');
+        wp_enqueue_style('psv-style');
+        self::$instance_count++;
+
+        $is_pro = $this->is_pro_activated();
+
+        $default = [
+            'scenes'       => '',
+            'start_scene'  => 1,
+            'render_mode'  => '3d',
+            'gallery'      => 'yes',
+            'compass'      => 'no',
+            'navbar'        => 'zoom,caption,fullscreen',
+            'width'        => 100,
+            'height'       => 80,
         ];
-        return "<div class='xero-psv-container'><div id='" . esc_attr($id) . "' data-settings='" . esc_attr($data_settings[0]) . "'></div></div>";
+
+        $atts = shortcode_atts($default, $atts, 'psv_tour');
+
+        if (empty($atts['scenes'])) {
+            return '<p style="color:#999;text-align:center;">' . esc_html__('Please provide a scenes attribute for [psv_tour].', 'photo-sphere-viewer') . '</p>';
+        }
+
+        $scenes_raw = json_decode(wp_unslash($atts['scenes']), true);
+        if (!is_array($scenes_raw) || empty($scenes_raw)) {
+            return '<p style="color:#c00;text-align:center;">' . esc_html__('Invalid scenes JSON in [psv_tour].', 'photo-sphere-viewer') . '</p>';
+        }
+
+        // Build VirtualTourPlugin nodes
+        $nodes = [];
+        $total = count($scenes_raw);
+        foreach ($scenes_raw as $i => $scene) {
+            if (empty($scene['panorama'])) continue;
+
+            $node = [
+                'id'        => 'scene-' . ($i + 1),
+                'panorama'  => $scene['panorama'],
+                'name'      => $scene['name'] ?? ('Scene ' . ($i + 1)),
+                'thumbnail' => $scene['thumbnail'] ?? $scene['panorama'],
+                'links'     => [],
+            ];
+
+            if (!empty($scene['caption'])) {
+                $node['caption'] = $scene['caption'];
+            }
+
+            $yaw   = isset($scene['yaw']) ? (float) $scene['yaw'] : 0;
+            $pitch = isset($scene['pitch']) ? (float) $scene['pitch'] : 0;
+            if ($yaw || $pitch) {
+                $node['options'] = [
+                    'defaultYaw'   => $yaw . 'deg',
+                    'defaultPitch' => $pitch . 'deg',
+                ];
+            }
+
+            // Parse links
+            if (!empty($scene['links'])) {
+                $linked = array_map('trim', explode(',', $scene['links']));
+                $yaws   = !empty($scene['link_yaws'])
+                    ? array_map('trim', explode(',', $scene['link_yaws']))
+                    : [];
+
+                foreach ($linked as $li => $target_num) {
+                    $target_num = (int) $target_num;
+                    if ($target_num < 1 || $target_num > $total) continue;
+
+                    $link_yaw = (isset($yaws[$li]) && $yaws[$li] !== '')
+                        ? (float) $yaws[$li]
+                        : (count($linked) > 1 ? -180 + ($li * (360 / count($linked))) : 0);
+
+                    $node['links'][] = [
+                        'nodeId'   => 'scene-' . $target_num,
+                        'position' => [
+                            'yaw'   => $link_yaw . 'deg',
+                            'pitch' => '0deg',
+                        ],
+                    ];
+                }
+            }
+
+            $nodes[] = $node;
+        }
+
+        if (empty($nodes)) {
+            return '<p style="color:#999;text-align:center;">' . esc_html__('No valid scenes found.', 'photo-sphere-viewer') . '</p>';
+        }
+
+        $id = wp_unique_id('xero-psv-tour-');
+
+        // Filter navbar items — Pro features gated
+        $pro_navbar_items = ['zoom', 'fullscreen', 'gallery', 'download', 'autorotate'];
+        $navbar_options = array_map('trim', explode(',', $atts['navbar']));
+        if (!$is_pro) {
+            $navbar_options = array_filter($navbar_options, function ($item) use ($pro_navbar_items) {
+                return !in_array($item, $pro_navbar_items, true);
+            });
+            $navbar_options = array_values($navbar_options);
+        }
+
+        // Gallery items (Pro only)
+        $gallery_plugin = null;
+        if ($is_pro && 'yes' === $atts['gallery']) {
+            $navbar_options[] = 'gallery';
+            $gallery_items = [];
+            foreach ($nodes as $node) {
+                $gallery_items[] = [
+                    'id'        => $node['id'],
+                    'name'      => $node['name'],
+                    'panorama'  => $node['panorama'],
+                    'thumbnail' => $node['thumbnail'],
+                ];
+            }
+            $gallery_plugin = [
+                'items'         => $gallery_items,
+                'visibleOnLoad' => true,
+                'hideOnClick'   => true,
+                'thumbnailSize' => ['width' => 200, 'height' => 100],
+            ];
+        }
+
+        // Compass (Pro only)
+        $compass_plugin = null;
+        if ($is_pro && 'yes' === $atts['compass']) {
+            $compass_plugin = ['size' => '120px'];
+        }
+
+        $start_node_id = 'scene-' . max(1, (int) $atts['start_scene']);
+
+        $data = array_filter([
+            'container'         => $id,
+            'navbar'            => $navbar_options,
+            'canvasBackground'  => '#333',
+            'size'              => [
+                'width'  => $atts['width'] . '%',
+                'height' => $atts['height'] . 'vh',
+            ],
+            'virtualTourPlugin' => [
+                'nodes'       => $nodes,
+                'startNodeId' => $start_node_id,
+                'renderMode'  => $is_pro ? $atts['render_mode'] : '3d',
+            ],
+            'galleryPlugin'     => $gallery_plugin,
+            'compassPlugin'     => $compass_plugin,
+        ]);
+
+        $json = wp_json_encode($data);
+
+        return "<div class='xero-psv-container'><div id='" . esc_attr($id) . "' data-settings='" . esc_attr($json) . "'></div></div>";
+    }
+
+    /**
+     * =========================================================================
+     * [psv_video] — 360° Video shortcode (freemium)
+     * =========================================================================
+     *
+     * Attributes:
+     *   src      — Video URL (required)
+     *   caption  — Caption text
+     *   autoplay — yes/no (default no) [Pro]
+     *   muted    — yes/no (default yes)
+     *   loop     — yes/no (default no) [Pro]
+     *   navbar   — Comma-separated navbar items
+     *   width    — Container width in % (default 100)
+     *   height   — Container height in vh (default 80)
+     *
+     * Free: basic playback with caption, muted, videoPlay/videoTime/videoVolume
+     * Pro:  autoplay, loop, zoom, fullscreen, download
+     *
+     * Example:
+     *   [psv_video src="https://example.com/360-video.mp4" muted="yes" autoplay="no"]
+     */
+    public function render_video_shortcode($atts, $content = null) {
+        wp_enqueue_script('psv-main');
+        wp_enqueue_style('psv-style');
+        self::$instance_count++;
+
+        $is_pro = $this->is_pro_activated();
+
+        $default = [
+            'src'      => PSV_ASSETS_URL . 'videos/photo-sphere-viewer.mp4',
+            'caption'  => '',
+            'autoplay' => 'no',
+            'muted'    => 'yes',
+            'loop'     => 'no',
+            'navbar'   => 'videoPlay,videoTime,zoom,caption,fullscreen,videoVolume',
+            'width'    => 100,
+            'height'   => 80,
+        ];
+
+        $atts = shortcode_atts($default, $atts, 'psv_video');
+
+        if (empty($atts['src'])) {
+            return '<p style="color:#999;text-align:center;">' . esc_html__('Please provide a src attribute for [psv_video].', 'photo-sphere-viewer') . '</p>';
+        }
+
+        $id = wp_unique_id('xero-psv-video-');
+
+        // Filter navbar items — Pro features gated
+        $pro_navbar_items = ['zoom', 'fullscreen', 'download'];
+        $navbar_options = array_map('trim', explode(',', $atts['navbar']));
+        if (!$is_pro) {
+            $navbar_options = array_filter($navbar_options, function ($item) use ($pro_navbar_items) {
+                return !in_array($item, $pro_navbar_items, true);
+            });
+            $navbar_options = array_values($navbar_options);
+        }
+
+        $data = array_filter([
+            'container'        => $id,
+            'caption'          => $atts['caption'],
+            'navbar'           => $navbar_options,
+            'canvasBackground' => '#000',
+            'size'             => [
+                'width'  => $atts['width'] . '%',
+                'height' => $atts['height'] . 'vh',
+            ],
+            'isVideo'          => true,
+            'videoSource'      => $atts['src'],
+            'videoPlugin'      => [
+                'autoplay' => $is_pro && ('yes' === $atts['autoplay']),
+                'muted'    => ('yes' === $atts['muted']),
+                'loop'     => $is_pro && ('yes' === $atts['loop']),
+            ],
+        ]);
+
+        $json = wp_json_encode($data);
+
+        return "<div class='xero-psv-container'><div id='" . esc_attr($id) . "' data-settings='" . esc_attr($json) . "'></div></div>";
     }
 }

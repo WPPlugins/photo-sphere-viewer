@@ -84,12 +84,13 @@ class Admin {
 
             $is_pro_active = defined('PHOTO_SPHERE_VIEWER_PRO_VERSION') || class_exists('PhotoSphereViewerPro\\Plugin');
 
-            wp_localize_script('photo-sphere-viewer-admin', 'psvAdmin', array(
+            wp_localize_script('photo-sphere-viewer-admin', 'psvAdminData', array(
                 'ajaxUrl' => admin_url('admin-ajax.php'),
                 'nonce' => wp_create_nonce('psv_admin_nonce'),
                 'version' => PSV_VER,
                 'isPro' => $is_pro_active,
                 'adminUrl' => admin_url(),
+                'upgradeUrl' => 'https://wpxero.com/plugins/photo-sphere-viewer/pricing/',
             ));
         }
     }
