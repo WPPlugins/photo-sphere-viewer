@@ -1,16 +1,16 @@
 === Photo Sphere Viewer – 360° Panorama, Virtual Tour & 360 Video for WordPress ===
 Contributors: wpxero
 Tags: 360 panorama, virtual tour, 360 video, panorama viewer, photo sphere
-Version: 2.1.0
-Stable tag: 2.1.0
+Version: 2.1.1
+Stable tag: 2.1.1
 Requires PHP: 7.0
 Requires at least: 5.0
-Tested up to: 6.9
+Tested up to: 7.0
 License: GPL-3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://wpxero.com/plugins/photo-sphere-viewer/pricing/
 Elementor requires at least: 3.0
-Elementor tested up to: 3.35.5
+Elementor tested up to: 4.0.1
 
 Display 360° panoramas, virtual tours & 360 videos on WordPress with Elementor, Gutenberg, or shortcodes. No coding needed.
 
@@ -183,10 +183,13 @@ Yes. Any equirectangular image — including those captured with Google Street V
 ---
 
 == Upgrade Notice ==
-= 2.1.0 =
-Major update! Added virtual tour builder, 360° video player, and gallery support for both widgets and shortcodes. Includes Elementor 3.35.5 bug fixes and performance optimizations.
+= 2.1.1 =
+Fixed compatibility with WordPress 7.0 and Elementor 4.0.1.
 
 == Changelog ==
+
+#### 2.1.1 [April 13, 2026]
+- Fixed: Compatibility with WordPress 7.0 and Elementor 4.0.1
 
 #### 2.1.0 [March 07, 2026]
 - Added: Virtual tour support for both widget and shortcode implementations

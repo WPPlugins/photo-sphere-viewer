@@ -1,3 +1,6 @@
+#### 2.1.1 [April 13, 2026]
+- Fixed: Compatibility with WordPress 7.0 and Elementor 4.0.1
+
 #### 2.1.0 [March 07, 2026]
 - Added: Virtual tour support for both widget and shortcode implementations
 - Added: 360° video playback support for widget and shortcode
@@ -8,7 +11,7 @@
 - Fixed: Multiple Photo Sphere Viewer widgets rendering incorrectly within the same section in editor mode
 - Fixed: Various minor bug fixes and stability improvements
 
-#### 2.1.0 [February 13, 2026]
+#### 2.0.3 [February 13, 2026]
 - Fixed assets enqueue issue
 
 #### 2.0.2 [February 09, 2026]
