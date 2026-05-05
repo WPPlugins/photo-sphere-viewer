@@ -1,3 +1,8 @@
+#### 2.2.0 [May 05, 2026]
+- Added: AR 3D Viewer — Elementor widget and `[psv_ar]` shortcode for .glb/.gltf models (Google model-viewer; optional device AR where supported)
+- Improved: Admin dashboard UI — styling, navigation, and Upgrade page feature comparison (including AR 3D Viewer Free vs Pro)
+- Improved: Tested compatibility through WordPress 7.0.0
+
 #### 2.1.1 [April 13, 2026]
 - Fixed: Compatibility with WordPress 7.0 and Elementor 4.0.1
 

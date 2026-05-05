@@ -4,7 +4,7 @@
  * Plugin Name: Photo Sphere Viewer
  * Plugin URI: https://wpxero.com/plugins/photo-sphere-viewer/
  * Description: Photo Sphere Viewer renders 360° panoramas shots with Photo Sphere, the new camera mode of Android 4.2 Jelly Bean and above. It also supports cube panoramas.
- * Version: 2.1.1
+ * Version: 2.2.0
  * Author: WPXERO
  * Author URI: https://wpxero.com/
  * Text Domain: photo-sphere-viewer
@@ -28,7 +28,7 @@ if (!defined('ABSPATH')) {
 
 
 // Some pre define value for easy use const  as ;
-define('PSV_VER', '2.1.1');
+define('PSV_VER', '2.2.0');
 define('PSV__FILE__', __FILE__);
 define('PSV_URL', plugins_url('/', PSV__FILE__));
 define('PSV_ASSETS_URL', PSV_URL . 'assets/');
@@ -60,12 +60,17 @@ final class PhotoSphereViewerPlugin {
         $this->init_admin_page();
         $this->setup_freemius_sdk();
         $this->init_shortcodes();
+        $this->init_widget_settings();
 
         // load assets
         add_action('wp_enqueue_scripts', [$this, 'assets_enqueue']);
+        add_action('wp_enqueue_scripts', [$this, 'register_ar_scripts']);
         add_action('elementor/widgets/register', [$this, 'init_widgets']);
         add_action('elementor/elements/categories_registered', [$this, 'register_new_category']);
         add_action('elementor/editor/after_enqueue_scripts', [$this, 'inject_elementor_promotion_control_data']);
+
+        // Ensure model-viewer gets type="module" when output by WordPress
+        add_filter('script_loader_tag', [$this, 'add_ar_script_module_type'], 10, 2);
     }
 
     public function init_admin_page() {
@@ -283,6 +288,47 @@ final class PhotoSphereViewerPlugin {
                 'upgrade_text' => __('Upgrade Now', 'photo-sphere-viewer'),
                 'upgrade_url'  => $upgrade_url,
             ],
+            // AR 3D Viewer Pro controls
+            'ar_camera_orbit' => [
+                'title'        => __('AR Camera Orbit', 'photo-sphere-viewer'),
+                'description'  => [__('Set a custom initial camera angle for AR 3D models with Photo Sphere Viewer Pro.', 'photo-sphere-viewer')],
+                'image'        => $image,
+                'image_alt'    => __('Upgrade', 'photo-sphere-viewer'),
+                'upgrade_text' => __('Upgrade Now', 'photo-sphere-viewer'),
+                'upgrade_url'  => $upgrade_url,
+            ],
+            'ar_disable_zoom' => [
+                'title'        => __('AR Disable Zoom', 'photo-sphere-viewer'),
+                'description'  => [__('Prevent users from zooming in 3D models with Photo Sphere Viewer Pro.', 'photo-sphere-viewer')],
+                'image'        => $image,
+                'image_alt'    => __('Upgrade', 'photo-sphere-viewer'),
+                'upgrade_text' => __('Upgrade Now', 'photo-sphere-viewer'),
+                'upgrade_url'  => $upgrade_url,
+            ],
+            'ar_disable_tap' => [
+                'title'        => __('AR Disable Tap to Rotate', 'photo-sphere-viewer'),
+                'description'  => [__('Disable tap-to-rotate gesture on 3D models with Photo Sphere Viewer Pro.', 'photo-sphere-viewer')],
+                'image'        => $image,
+                'image_alt'    => __('Upgrade', 'photo-sphere-viewer'),
+                'upgrade_text' => __('Upgrade Now', 'photo-sphere-viewer'),
+                'upgrade_url'  => $upgrade_url,
+            ],
+            'ar_env_source_type' => [
+                'title'        => __('AR Environment Image', 'photo-sphere-viewer'),
+                'description'  => [__('Add HDR environment image for realistic 3D model lighting with Photo Sphere Viewer Pro.', 'photo-sphere-viewer')],
+                'image'        => $image,
+                'image_alt'    => __('Upgrade', 'photo-sphere-viewer'),
+                'upgrade_text' => __('Upgrade Now', 'photo-sphere-viewer'),
+                'upgrade_url'  => $upgrade_url,
+            ],
+            'ar_skybox_source_type' => [
+                'title'        => __('AR Skybox Image', 'photo-sphere-viewer'),
+                'description'  => [__('Set a custom skybox background for 3D model scenes with Photo Sphere Viewer Pro.', 'photo-sphere-viewer')],
+                'image'        => $image,
+                'image_alt'    => __('Upgrade', 'photo-sphere-viewer'),
+                'upgrade_text' => __('Upgrade Now', 'photo-sphere-viewer'),
+                'upgrade_url'  => $upgrade_url,
+            ],
         ];
 
         $inline = 'window.elementorPromotionsData = window.elementorPromotionsData || {};'
@@ -302,16 +348,67 @@ final class PhotoSphereViewerPlugin {
     }
 
     /**
+     * Initialize widget enable/disable settings manager.
+     *
+     * Registers AJAX endpoints consumed by the admin React UI so users can
+     * toggle individual Elementor widgets on or off from the dashboard.
+     */
+    public function init_widget_settings() {
+        require_once(dirname(__FILE__) . '/includes/WidgetSettings.php');
+        new Includes\WidgetSettings();
+    }
+
+    /**
+     * Register the model-viewer script for the AR 3D Viewer feature.
+     * Uses the Google CDN to avoid bundling a large binary into the plugin.
+     * Skips registration if another plugin (e.g. AR Viewer) has already done it.
+     */
+    public function register_ar_scripts() {
+        if (!wp_script_is('psv-ar-model-viewer', 'registered')) {
+            wp_register_script(
+                'psv-ar-model-viewer',
+                'https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js',
+                [],
+                '3.4.0',
+                true
+            );
+        }
+    }
+
+    /**
+     * Add type="module" to the model-viewer script tag so the ES module
+     * web component loads correctly in all modern browsers.
+     */
+    public function add_ar_script_module_type($tag, $handle) {
+        if ('psv-ar-model-viewer' === $handle) {
+            $tag = str_replace('<script ', '<script type="module" ', $tag);
+        }
+        return $tag;
+    }
+
+    /**
      * ! Widgets Init
      */
     public function init_widgets($widgets_manager) {
         require_once(dirname(__FILE__) . '/includes/Widget.php');
         require_once(dirname(__FILE__) . '/includes/VirtualTourWidget.php');
         require_once(dirname(__FILE__) . '/includes/VideoWidget.php');
+        require_once(dirname(__FILE__) . '/includes/ARViewerWidget.php');
+        require_once(dirname(__FILE__) . '/includes/WidgetSettings.php');
 
-        $widgets_manager->register(new Includes\Photo_Sphere_Viewer());
-        $widgets_manager->register(new Includes\Virtual_Tour_Viewer());
-        $widgets_manager->register(new Includes\Video_360_Viewer());
+        // Register each widget only if the user hasn't disabled it in the dashboard.
+        if (Includes\WidgetSettings::is_widget_enabled('photo-sphere-viewer')) {
+            $widgets_manager->register(new Includes\Photo_Sphere_Viewer());
+        }
+        if (Includes\WidgetSettings::is_widget_enabled('psv-virtual-tour')) {
+            $widgets_manager->register(new Includes\Virtual_Tour_Viewer());
+        }
+        if (Includes\WidgetSettings::is_widget_enabled('psv-video-360')) {
+            $widgets_manager->register(new Includes\Video_360_Viewer());
+        }
+        if (Includes\WidgetSettings::is_widget_enabled('psv-ar-3d-viewer')) {
+            $widgets_manager->register(new Includes\AR_3D_Viewer());
+        }
     }
 
     public function xero_photo_sphere_viewer_activate() {

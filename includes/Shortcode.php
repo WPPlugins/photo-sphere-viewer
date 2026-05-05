@@ -15,6 +15,7 @@ class PhotoSphereViewerShortcode {
         add_shortcode('psv', array($this, 'render_shortcode'));
         add_shortcode('psv_tour', array($this, 'render_tour_shortcode'));
         add_shortcode('psv_video', array($this, 'render_video_shortcode'));
+        add_shortcode('psv_ar', array($this, 'render_ar_shortcode'));
     }
 
     /**
@@ -450,5 +451,125 @@ class PhotoSphereViewerShortcode {
         $json = wp_json_encode($data);
 
         return "<div class='xero-psv-container'><div id='" . esc_attr($id) . "' data-settings='" . esc_attr($json) . "'></div></div>";
+    }
+
+    /**
+     * =========================================================================
+     * [psv_ar] — AR / 3D Model Viewer shortcode (freemium)
+     * =========================================================================
+     *
+     * Free attributes:
+     *   src             — Required. URL to a .glb or .gltf model file.
+     *   poster          — Thumbnail image URL shown while the model loads.
+     *   alt             — Alt text for the model (default: '3D Model').
+     *   width           — Viewer width  (default: 100%).
+     *   height          — Viewer height (default: 500px).
+     *   auto_rotate     — yes/no — auto-rotate the model (default: yes).
+     *   shadow_intensity — 0–10 shadow depth (default: 1).
+     *
+     * Pro attributes (ignored unless PSV Pro is active):
+     *   env             — HDR environment image URL for lighting/reflections.
+     *   skybox          — Skybox image URL for scene background.
+     *   camera_orbit    — Camera orbit string, e.g. "45deg 55deg 4m".
+     *   disable_zoom    — yes/no — disable zoom gesture (default: no).
+     *   disable_tap     — yes/no — disable tap-to-rotate (default: no).
+     *
+     * Example:
+     *   [psv_ar src="https://example.com/model.glb" auto_rotate="yes" height="400px"]
+     */
+    public function render_ar_shortcode($atts, $content = null) {
+        // Register & enqueue the model-viewer script on demand.
+        if (!wp_script_is('psv-ar-model-viewer', 'registered')) {
+            wp_register_script(
+                'psv-ar-model-viewer',
+                'https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js',
+                [],
+                '3.4.0',
+                true
+            );
+        }
+        wp_enqueue_script('psv-ar-model-viewer');
+
+        self::$instance_count++;
+        $is_pro = $this->is_pro_activated();
+
+        $default = [
+            // Free
+            'src'              => '',
+            'poster'           => '',
+            'alt'              => esc_html__('3D Model', 'photo-sphere-viewer'),
+            'width'            => '100%',
+            'height'           => '500px',
+            'auto_rotate'      => 'yes',
+            'shadow_intensity' => '1',
+            // Pro
+            'env'              => '',
+            'skybox'           => '',
+            'camera_orbit'     => '',
+            'disable_zoom'     => 'no',
+            'disable_tap'      => 'no',
+        ];
+
+        $atts = shortcode_atts($default, $atts, 'psv_ar');
+
+        if (empty($atts['src'])) {
+            return '<p style="color:#999;text-align:center;border:2px dashed #ddd;padding:20px;">'
+                . esc_html__('Please provide a src attribute for [psv_ar]. Example: src="https://example.com/model.glb"', 'photo-sphere-viewer')
+                . '</p>';
+        }
+
+        // ── Build <model-viewer> attribute string ─────────────────────────────
+        $mv_attrs = [
+            'src'              => esc_url($atts['src']),
+            'alt'              => esc_attr($atts['alt']),
+            'shadow-intensity' => esc_attr($atts['shadow_intensity']),
+            'camera-controls'  => '',
+            'touch-action'     => 'pan-y',
+            'tone-mapping'     => 'neutral',
+            'ar'               => '',
+            'style'            => 'width:100%;height:' . esc_attr($atts['height']) . ';display:block;',
+        ];
+
+        if (!empty($atts['poster'])) {
+            $mv_attrs['poster'] = esc_url($atts['poster']);
+        }
+
+        if ('yes' === $atts['auto_rotate']) {
+            $mv_attrs['auto-rotate'] = '';
+        }
+
+        // Pro-only attributes
+        if ($is_pro) {
+            if (!empty($atts['env'])) {
+                $mv_attrs['environment-image'] = esc_url($atts['env']);
+            }
+            if (!empty($atts['skybox'])) {
+                $mv_attrs['skybox-image'] = esc_url($atts['skybox']);
+            }
+            if (!empty($atts['camera_orbit'])) {
+                $mv_attrs['camera-orbit'] = esc_attr($atts['camera_orbit']);
+            }
+            if ('yes' === $atts['disable_zoom']) {
+                $mv_attrs['disable-zoom'] = '';
+            }
+            if ('yes' === $atts['disable_tap']) {
+                $mv_attrs['disable-tap'] = '';
+            }
+        }
+
+        $attr_string = '';
+        foreach ($mv_attrs as $key => $value) {
+            if ('' === $value) {
+                $attr_string .= ' ' . $key;
+            } else {
+                $attr_string .= ' ' . $key . '="' . $value . '"';
+            }
+        }
+
+        $wrapper_style = 'width:' . esc_attr($atts['width']) . ';';
+
+        return '<div class="psv-ar-viewer-wrapper" style="' . $wrapper_style . '">'
+            . '<model-viewer' . $attr_string . '></model-viewer>'
+            . '</div>';
     }
 }
