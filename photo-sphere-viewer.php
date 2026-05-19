@@ -4,14 +4,14 @@
  * Plugin Name: Photo Sphere Viewer
  * Plugin URI: https://wpxero.com/plugins/photo-sphere-viewer/
  * Description: Photo Sphere Viewer renders 360° panoramas shots with Photo Sphere, the new camera mode of Android 4.2 Jelly Bean and above. It also supports cube panoramas.
- * Version: 2.2.0
+ * Version: 2.2.1
  * Author: WPXERO
  * Author URI: https://wpxero.com/
  * Text Domain: photo-sphere-viewer
  * License: GPL3
  * Domain Path: /languages/
  * Elementor requires at least: 3.0.0
- * Elementor tested up to: 4.0.1
+ * Elementor tested up to: 4.0.9
  */
 
 
@@ -28,7 +28,7 @@ if (!defined('ABSPATH')) {
 
 
 // Some pre define value for easy use const  as ;
-define('PSV_VER', '2.2.0');
+define('PSV_VER', '2.2.1');
 define('PSV__FILE__', __FILE__);
 define('PSV_URL', plugins_url('/', PSV__FILE__));
 define('PSV_ASSETS_URL', PSV_URL . 'assets/');
@@ -57,6 +57,9 @@ final class PhotoSphereViewerPlugin {
     }
 
     public function init() {
+        // Load shared helpers early so every render path can use them.
+        require_once(dirname(__FILE__) . '/includes/ImageResolver.php');
+
         $this->init_admin_page();
         $this->setup_freemius_sdk();
         $this->init_shortcodes();
@@ -283,6 +286,14 @@ final class PhotoSphereViewerPlugin {
             'enable_gallery' => [
                 'title'        => __('Gallery', 'photo-sphere-viewer'),
                 'description'  => [__('Unlock gallery functionality with Photo Sphere Viewer Pro.', 'photo-sphere-viewer')],
+                'image'        => $image,
+                'image_alt'    => __('Upgrade', 'photo-sphere-viewer'),
+                'upgrade_text' => __('Upgrade Now', 'photo-sphere-viewer'),
+                'upgrade_url'  => $upgrade_url,
+            ],
+            'use_original_image' => [
+                'title'        => __('Full-Resolution Original Image', 'photo-sphere-viewer'),
+                'description'  => [__('Load the un-scaled original upload (e.g. DJI Matrice panoramas) instead of WordPress\'s auto-generated scaled copy. Required for true 360° detail. Unlocks with Photo Sphere Viewer Pro.', 'photo-sphere-viewer')],
                 'image'        => $image,
                 'image_alt'    => __('Upgrade', 'photo-sphere-viewer'),
                 'upgrade_text' => __('Upgrade Now', 'photo-sphere-viewer'),

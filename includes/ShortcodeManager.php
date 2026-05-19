@@ -2,7 +2,7 @@
 
 namespace PhotoSphereViewer\Includes;
 
-if ( ! defined( 'ABSPATH' ) ) {
+if (! defined('ABSPATH')) {
     exit;
 }
 
@@ -30,6 +30,7 @@ class ShortcodeManager {
         add_action('wp_ajax_psv_save_shortcode', array($this, 'save_shortcode'));
         add_action('wp_ajax_psv_delete_shortcode', array($this, 'delete_shortcode'));
         add_action('wp_ajax_psv_get_media_images', array($this, 'get_media_images'));
+        add_action('wp_ajax_psv_get_original_image_url', array($this, 'get_original_image_url'));
     }
 
     /**
@@ -61,23 +62,23 @@ class ShortcodeManager {
      */
     public function get_shortcodes() {
         // Verify nonce
-        if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'psv_admin_nonce' ) ) {
-            wp_die( 'Security check failed' );
+        if (! isset($_POST['nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'psv_admin_nonce')) {
+            wp_die('Security check failed');
         }
 
         global $wpdb;
 
         $cache_key  = 'psv_all_shortcodes';
-        $shortcodes = wp_cache_get( $cache_key, 'photo_sphere_viewer' );
+        $shortcodes = wp_cache_get($cache_key, 'photo_sphere_viewer');
 
-        if ( false === $shortcodes ) {
+        if (false === $shortcodes) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
             $shortcodes = $wpdb->get_results(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is safe
                 "SELECT * FROM {$this->table_name} ORDER BY created_at DESC",
                 ARRAY_A
             );
-            wp_cache_set( $cache_key, $shortcodes, 'photo_sphere_viewer' );
+            wp_cache_set($cache_key, $shortcodes, 'photo_sphere_viewer');
         }
 
         // Decode settings for each shortcode
@@ -110,19 +111,33 @@ class ShortcodeManager {
      */
     public function save_shortcode() {
         // Verify nonce
-        if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'psv_admin_nonce' ) ) {
-            wp_die( 'Security check failed' );
+        if (! isset($_POST['nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'psv_admin_nonce')) {
+            wp_die('Security check failed');
         }
 
         global $wpdb;
 
-        $id        = isset( $_POST['id'] ) ? intval( $_POST['id'] ) : 0;
-        $name      = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
-        $image_id  = isset( $_POST['image_id'] ) ? intval( $_POST['image_id'] ) : 0;
-        $image_url = isset( $_POST['image_url'] ) ? esc_url_raw( wp_unslash( $_POST['image_url'] ) ) : '';
+        $id        = isset($_POST['id']) ? intval($_POST['id']) : 0;
+        $name      = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
+        $image_id  = isset($_POST['image_id']) ? intval($_POST['image_id']) : 0;
+        $image_url = isset($_POST['image_url']) ? esc_url_raw(wp_unslash($_POST['image_url'])) : '';
+
+        // Defensive: when an attachment ID is supplied, prefer the original
+        // (un-scaled) URL so the persisted shortcode never references a
+        // *-scaled.jpg variant. Honors the per-shortcode opt-out.
+        $use_original = true;
+        if (isset($_POST['use_original'])) {
+            $use_original = sanitize_text_field(wp_unslash($_POST['use_original'])) !== 'no';
+        }
+        if ($image_id > 0 && $use_original) {
+            $resolved = ImageResolver::resolve($image_id, true, 'admin-save');
+            if (! empty($resolved)) {
+                $image_url = esc_url_raw($resolved);
+            }
+        }
 
         // Normalise settings so we always encode a clean associative array
-        $raw_settings = isset( $_POST['settings'] ) ? wp_unslash( $_POST['settings'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded and re-encoded below
+        $raw_settings = isset($_POST['settings']) ? wp_unslash($_POST['settings']) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded and re-encoded below
 
         // If settings came in as a JSON string, decode it first
         if (is_string($raw_settings)) {
@@ -138,7 +153,7 @@ class ShortcodeManager {
         }
 
         $settings  = wp_json_encode($raw_settings, JSON_UNESCAPED_SLASHES);
-        $shortcode = isset( $_POST['shortcode'] ) ? sanitize_text_field( wp_unslash( $_POST['shortcode'] ) ) : '';
+        $shortcode = isset($_POST['shortcode']) ? sanitize_text_field(wp_unslash($_POST['shortcode'])) : '';
 
         if ($id > 0) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table write
@@ -172,8 +187,8 @@ class ShortcodeManager {
         }
 
         // Invalidate cache after save
-        wp_cache_delete( 'psv_all_shortcodes', 'photo_sphere_viewer' );
-        wp_cache_delete( 'psv_shortcode_' . $id, 'photo_sphere_viewer' );
+        wp_cache_delete('psv_all_shortcodes', 'photo_sphere_viewer');
+        wp_cache_delete('psv_shortcode_' . $id, 'photo_sphere_viewer');
 
         if ($result !== false) {
             wp_send_json_success(array(
@@ -190,13 +205,13 @@ class ShortcodeManager {
      */
     public function delete_shortcode() {
         // Verify nonce
-        if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'psv_admin_nonce' ) ) {
-            wp_die( 'Security check failed' );
+        if (! isset($_POST['nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'psv_admin_nonce')) {
+            wp_die('Security check failed');
         }
 
         global $wpdb;
 
-        $id = isset( $_POST['id'] ) ? intval( $_POST['id'] ) : 0;
+        $id = isset($_POST['id']) ? intval($_POST['id']) : 0;
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table delete
         $result = $wpdb->delete(
@@ -206,8 +221,8 @@ class ShortcodeManager {
         );
 
         // Invalidate cache after delete
-        wp_cache_delete( 'psv_all_shortcodes', 'photo_sphere_viewer' );
-        wp_cache_delete( 'psv_shortcode_' . $id, 'photo_sphere_viewer' );
+        wp_cache_delete('psv_all_shortcodes', 'photo_sphere_viewer');
+        wp_cache_delete('psv_shortcode_' . $id, 'photo_sphere_viewer');
 
         if ($result !== false) {
             wp_send_json_success(__('Shortcode deleted successfully', 'photo-sphere-viewer'));
@@ -221,8 +236,8 @@ class ShortcodeManager {
      */
     public function get_media_images() {
         // Verify nonce
-        if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'psv_admin_nonce' ) ) {
-            wp_die( 'Security check failed' );
+        if (! isset($_POST['nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'psv_admin_nonce')) {
+            wp_die('Security check failed');
         }
 
         $args = array(
@@ -240,12 +255,17 @@ class ShortcodeManager {
         foreach ($images as $image) {
             $image_data = wp_get_attachment_image_src($image->ID, 'medium');
             $full_image = wp_get_attachment_image_src($image->ID, 'full');
+            // Prefer the un-scaled original so the picker grid hands the
+            // viewer a true-resolution panorama by default.
+            $original_url = ImageResolver::resolve($image->ID, true, 'media-list');
 
             if ($image_data) {
                 $formatted_images[] = array(
                     'id' => $image->ID,
                     'title' => $image->post_title,
-                    'url' => $full_image[0],
+                    'url' => $original_url ?: $full_image[0],
+                    'scaled_url' => $full_image[0],
+                    'original_url' => $original_url ?: $full_image[0],
                     'thumbnail' => $image_data[0],
                     'filename' => basename($image->guid),
                     'alt' => get_post_meta($image->ID, '_wp_attachment_image_alt', true),
@@ -257,15 +277,52 @@ class ShortcodeManager {
     }
 
     /**
+     * Resolve a single attachment ID to its original (un-scaled) URL.
+     *
+     * Used by the admin React UI immediately after a wp.media selection so
+     * the form/shortcode is populated with the full-resolution panorama URL
+     * (not the *-scaled.jpg copy WordPress generates for big uploads).
+     */
+    public function get_original_image_url() {
+        if (! isset($_POST['nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'psv_admin_nonce')) {
+            wp_send_json_error('Security check failed', 403);
+        }
+        if (! current_user_can('upload_files')) {
+            wp_send_json_error('Insufficient permissions', 403);
+        }
+
+        $attachment_id = isset($_POST['attachment_id']) ? intval($_POST['attachment_id']) : 0;
+        if ($attachment_id <= 0) {
+            wp_send_json_error('Invalid attachment id');
+        }
+
+        $original = ImageResolver::resolve($attachment_id, true, 'ajax-resolve');
+        $scaled   = wp_get_attachment_image_src($attachment_id, 'full');
+        $thumb    = wp_get_attachment_image_src($attachment_id, 'medium');
+        $meta     = wp_get_attachment_metadata($attachment_id);
+
+        wp_send_json_success(array(
+            'id'            => $attachment_id,
+            'url'           => $original ?: (is_array($scaled) ? $scaled[0] : ''),
+            'original_url'  => $original ?: (is_array($scaled) ? $scaled[0] : ''),
+            'scaled_url'    => is_array($scaled) ? $scaled[0] : '',
+            'thumbnail'     => is_array($thumb) ? $thumb[0] : '',
+            'filename'      => basename(get_attached_file($attachment_id) ?: ''),
+            'width'         => isset($meta['width']) ? (int) $meta['width'] : 0,
+            'height'        => isset($meta['height']) ? (int) $meta['height'] : 0,
+        ));
+    }
+
+    /**
      * Get shortcode by ID
      */
     public function get_shortcode_by_id($id) {
         global $wpdb;
 
-        $cache_key  = 'psv_shortcode_' . intval( $id );
-        $shortcode  = wp_cache_get( $cache_key, 'photo_sphere_viewer' );
+        $cache_key  = 'psv_shortcode_' . intval($id);
+        $shortcode  = wp_cache_get($cache_key, 'photo_sphere_viewer');
 
-        if ( false === $shortcode ) {
+        if (false === $shortcode) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
             $shortcode = $wpdb->get_row(
                 $wpdb->prepare(
@@ -275,7 +332,7 @@ class ShortcodeManager {
                 ),
                 ARRAY_A
             );
-            wp_cache_set( $cache_key, $shortcode, 'photo_sphere_viewer' );
+            wp_cache_set($cache_key, $shortcode, 'photo_sphere_viewer');
         }
 
         if ($shortcode) {
@@ -292,16 +349,16 @@ class ShortcodeManager {
         global $wpdb;
 
         $cache_key  = 'psv_all_shortcodes';
-        $shortcodes = wp_cache_get( $cache_key, 'photo_sphere_viewer' );
+        $shortcodes = wp_cache_get($cache_key, 'photo_sphere_viewer');
 
-        if ( false === $shortcodes ) {
+        if (false === $shortcodes) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
             $shortcodes = $wpdb->get_results(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is safe
                 "SELECT * FROM {$this->table_name} ORDER BY created_at DESC",
                 ARRAY_A
             );
-            wp_cache_set( $cache_key, $shortcodes, 'photo_sphere_viewer' );
+            wp_cache_set($cache_key, $shortcodes, 'photo_sphere_viewer');
         }
 
         foreach ($shortcodes as &$shortcode) {

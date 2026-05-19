@@ -245,6 +245,22 @@ class Virtual_Tour_Viewer extends Widget_Base {
             ]
         );
 
+        $this->add_control(
+            'use_original_image',
+            [
+                'label'        => __('Use Original Image (Full Resolution)', 'photo-sphere-viewer'),
+                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => $this->is_pro_activated() ? 'yes' : '',
+                'description'  => !$this->is_pro_activated()
+                    ? __('Available in Pro version — loads each scene\'s un-scaled original upload for true 360° detail.', 'photo-sphere-viewer')
+                    : __('Recommended for high-resolution panoramas (e.g. DJI Matrice). Loads each scene\'s original uploaded file instead of WordPress\'s auto-scaled copy.', 'photo-sphere-viewer'),
+                'separator'    => 'before',
+            ]
+        );
+
         // $this->add_control(
         //     'render_mode',
         //     [
@@ -407,6 +423,12 @@ class Virtual_Tour_Viewer extends Widget_Base {
     protected function render() {
         $settings = $this->get_settings_for_display();
         $is_pro   = $this->is_pro_activated();
+        // Pro-only feature. Free users always get Elementor's URL (the scaled
+        // copy when one exists). Pro: SWITCHER returns 'yes' when ON (default),
+        // '' when OFF — OFF falls back to Elementor's URL.
+        $use_original = $is_pro
+            && isset($settings['use_original_image'])
+            && $settings['use_original_image'] === 'yes';
 
         $scenes = $settings['tour_scenes'] ?? [];
         if (empty($scenes)) {
@@ -432,13 +454,15 @@ class Virtual_Tour_Viewer extends Widget_Base {
         foreach ($scenes as $index => $scene) {
             if (empty($scene['scene_image']['url'])) continue;
 
+            $scene_panorama_url = ImageResolver::resolve($scene['scene_image'], $use_original, 'tour-scene');
+
             $node = [
                 'id'        => 'scene-' . ($index + 1),
-                'panorama'  => $scene['scene_image']['url'],
+                'panorama'  => $scene_panorama_url,
                 'name'      => $scene['scene_name'],
                 'thumbnail' => !empty($scene['scene_thumbnail']['url'])
                     ? $scene['scene_thumbnail']['url']
-                    : $scene['scene_image']['url'],
+                    : $scene_panorama_url,
                 'links'     => [],
             ];
 

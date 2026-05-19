@@ -120,6 +120,21 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 'render_type' => 'template',
             ]
         );
+
+        $this->add_control(
+            'use_original_image',
+            [
+                'label'        => __('Use Original Image (Full Resolution)', 'photo-sphere-viewer'),
+                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => $this->is_pro_activated() ? 'yes' : '',
+                'description'  => !$this->is_pro_activated()
+                    ? __('Available in Pro version — loads the un-scaled original upload for true 360° detail (DJI Matrice etc.).', 'photo-sphere-viewer')
+                    : __('Recommended for high-resolution panoramas (e.g. DJI Matrice). Loads the original uploaded file instead of WordPress\'s auto-scaled copy. Disable only if your CDN/hosting cannot serve very large images.', 'photo-sphere-viewer'),
+            ]
+        );
         $this->end_controls_section();
         $this->start_controls_section(
             'settings_controls',
@@ -639,6 +654,7 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 'type'        => Controls_Manager::TEXT,
                 'default'     => __('Panorama', 'photo-sphere-viewer'),
                 'label_block' => true,
+                'render_type' => 'none',
             ]
         );
 
@@ -840,6 +856,14 @@ class Photo_Sphere_Viewer extends Widget_Base {
     protected function render() {
         $settings = $this->get_settings_for_display();
         $image    = $settings['image'];
+        // Pro-only feature. Free users always get Elementor's URL (the
+        // *-scaled.jpg copy when WP generated one, otherwise the original).
+        // Pro: SWITCHER returns 'yes' when ON (default), '' when OFF.
+        //   ON  → load the un-scaled original via ImageResolver.
+        //   OFF → keep Elementor's URL.
+        $use_original = $this->is_pro_activated()
+            && isset($settings['use_original_image'])
+            && $settings['use_original_image'] === 'yes';
         extract($settings);
         // Initialize empty navbar array and let Pro plugin handle the ordering
         $navbar_enabled = [];
@@ -868,13 +892,14 @@ class Photo_Sphere_Viewer extends Widget_Base {
         if (isset($settings['enable_gallery']) && $settings['enable_gallery'] === 'yes' && !empty($settings['gallery_items'])) {
             foreach ($settings['gallery_items'] as $index => $item) {
                 if (empty($item['gallery_item_image']['url'])) continue;
+                $gallery_panorama_url = ImageResolver::resolve($item['gallery_item_image'], $use_original, 'gallery-item');
                 $gallery_items[] = [
                     'id'        => 'gallery-item-' . $index,
                     'name'      => $item['gallery_item_name'],
-                    'panorama'  => $item['gallery_item_image']['url'],
+                    'panorama'  => $gallery_panorama_url,
                     'thumbnail' => !empty($item['gallery_item_thumbnail']['url'])
                         ? $item['gallery_item_thumbnail']['url']
-                        : $item['gallery_item_image']['url'],
+                        : $gallery_panorama_url,
                 ];
             }
         }
@@ -884,7 +909,7 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 'data-settings' => [
                     wp_json_encode(array_filter([
                         'container'           => sanitize_key($id),
-                        'panorama'            => $image['url'],
+                        'panorama'            => ImageResolver::resolve($image, $use_original, 'panorama'),
                         'caption'             => $caption,
                         'description'         => $this->is_pro_activated() ? $description_text : '',
                         'navbar'              => isset($settings['show_navbar']) && $settings['show_navbar'] === 'yes' ? $navbar_options : false,

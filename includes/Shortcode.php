@@ -76,9 +76,13 @@ class PhotoSphereViewerShortcode {
             'gyroscope'              => 'no',
             'visible_range_yaw'      => '',
             'visible_range_pitch'    => '',
+            // Image quality (default ON: load the original uploaded file when possible)
+            'use_original'           => 'yes',
         ];
 
         $atts = shortcode_atts($default, $atts, 'photo_sphere_viewer');
+
+        $use_original = ($atts['use_original'] !== 'no');
 
         // Backward compat
         if ($atts['default_longitude'] !== null && $atts['default_yaw'] == 0) {
@@ -101,11 +105,12 @@ class PhotoSphereViewerShortcode {
                 $gallery_items = [];
                 foreach ($gallery_items_raw as $i => $item) {
                     if (empty($item['panorama'])) continue;
+                    $gallery_panorama_url = ImageResolver::resolve_url($item['panorama'], $use_original, 'gallery-item');
                     $gallery_items[] = [
                         'id'        => 'gallery-' . ($i + 1),
                         'name'      => $item['name'] ?? ('Panorama ' . ($i + 1)),
-                        'panorama'  => $item['panorama'],
-                        'thumbnail' => $item['thumbnail'] ?? $item['panorama'],
+                        'panorama'  => $gallery_panorama_url,
+                        'thumbnail' => $item['thumbnail'] ?? $gallery_panorama_url,
                     ];
                 }
                 if (!empty($gallery_items)) {
@@ -160,7 +165,7 @@ class PhotoSphereViewerShortcode {
 
         $data = array_filter([
             'container'           => $id,
-            'panorama'            => $atts['image'],
+            'panorama'            => ImageResolver::resolve_url($atts['image'], $use_original, 'panorama'),
             'caption'             => [$atts['caption']],
             'navbar'              => $navbar_options,
             'size'                => [
@@ -238,9 +243,12 @@ class PhotoSphereViewerShortcode {
             'navbar'        => 'zoom,caption,fullscreen',
             'width'        => 100,
             'height'       => 80,
+            'use_original' => 'yes',
         ];
 
         $atts = shortcode_atts($default, $atts, 'psv_tour');
+
+        $use_original = ($atts['use_original'] !== 'no');
 
         if (empty($atts['scenes'])) {
             return '<p style="color:#999;text-align:center;">' . esc_html__('Please provide a scenes attribute for [psv_tour].', 'photo-sphere-viewer') . '</p>';
@@ -257,11 +265,13 @@ class PhotoSphereViewerShortcode {
         foreach ($scenes_raw as $i => $scene) {
             if (empty($scene['panorama'])) continue;
 
+            $scene_panorama_url = ImageResolver::resolve_url($scene['panorama'], $use_original, 'tour-scene');
+
             $node = [
                 'id'        => 'scene-' . ($i + 1),
-                'panorama'  => $scene['panorama'],
+                'panorama'  => $scene_panorama_url,
                 'name'      => $scene['name'] ?? ('Scene ' . ($i + 1)),
-                'thumbnail' => $scene['thumbnail'] ?? $scene['panorama'],
+                'thumbnail' => $scene['thumbnail'] ?? $scene_panorama_url,
                 'links'     => [],
             ];
 

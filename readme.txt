@@ -1,8 +1,8 @@
 === Photo Sphere Viewer – 360° Panorama, Virtual Tour & 360 Video for WordPress ===
 Contributors: wpxero
 Tags: 360 panorama, virtual tour, 360 video, ar viewer, 3d model, photo sphere
-Version: 2.2.0
-Stable tag: 2.2.0
+Version: 2.2.1
+Stable tag: 2.2.1
 Requires PHP: 7.0
 Requires at least: 5.0
 Tested up to: 7.0
@@ -197,10 +197,15 @@ Yes. Any equirectangular image — including those captured with Google Street V
 ---
 
 == Upgrade Notice ==
-= 2.2.0 =
-AR 3D Viewer, improved admin dashboard UI, and tested compatibility with WordPress 7.0.0.
+
+= 2.2.1 =
+Fixed: High-resolution panorama detail loss by loading original images instead of scaled versions
 
 == Changelog ==
+
+#### 2.2.1 [May 20, 2026]
+- Fixed: High-resolution panorama detail loss by loading original images instead of scaled versions
+- Improved: stability and performance
 
 #### 2.2.0 [May 05, 2026]
 - Added: AR 3D Viewer — Elementor widget and `[psv_ar]` shortcode for .glb/.gltf models (model-viewer; optional AR on supported devices)
