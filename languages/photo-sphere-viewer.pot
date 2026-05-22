@@ -2,14 +2,14 @@
 # This file is distributed under the GPL3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Photo Sphere Viewer 2.2.1\n"
+"Project-Id-Version: Photo Sphere Viewer 2.2.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/photo-sphere-viewer\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-05-19T18:30:00+00:00\n"
+"POT-Creation-Date: 2026-05-22T16:04:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: photo-sphere-viewer\n"
@@ -19,10 +19,9 @@ msgstr ""
 #: includes/Admin.php:132
 #: includes/Admin.php:133
 #: includes/Shortcode.php:41
-#: includes/Widget.php:27
-#: includes/Widget.php:106
+#: includes/Widget.php:127
 #: includes/WidgetSettings.php:45
-#: photo-sphere-viewer.php:141
+#: photo-sphere-viewer.php:145
 msgid "Photo Sphere Viewer"
 msgstr ""
 
@@ -51,318 +50,319 @@ msgid "Integration"
 msgstr ""
 
 #: includes/ARViewerWidget.php:31
-#: includes/WidgetSettings.php:63
-msgid "AR 3D Viewer"
+msgid "AR 3D Model Viewer"
 msgstr ""
 
-#: includes/ARViewerWidget.php:58
-#: includes/ARViewerWidget.php:117
-#: includes/Shortcode.php:510
+#: includes/ARViewerWidget.php:80
+#: includes/ARViewerWidget.php:139
+#: includes/Shortcode.php:513
 msgid "3D Model"
 msgstr ""
 
-#: includes/ARViewerWidget.php:66
+#: includes/ARViewerWidget.php:88
 msgid "Model Source"
 msgstr ""
 
-#: includes/ARViewerWidget.php:73
-#: includes/ARViewerWidget.php:133
-#: includes/ARViewerWidget.php:334
-#: includes/ARViewerWidget.php:384
+#: includes/ARViewerWidget.php:95
+#: includes/ARViewerWidget.php:155
+#: includes/ARViewerWidget.php:356
+#: includes/ARViewerWidget.php:406
 msgid "Remote URL"
 msgstr ""
 
-#: includes/ARViewerWidget.php:77
-#: includes/ARViewerWidget.php:137
-#: includes/ARViewerWidget.php:338
-#: includes/ARViewerWidget.php:388
-#: includes/VideoWidget.php:61
+#: includes/ARViewerWidget.php:99
+#: includes/ARViewerWidget.php:159
+#: includes/ARViewerWidget.php:360
+#: includes/ARViewerWidget.php:410
+#: includes/VideoWidget.php:79
 msgid "Media Library"
 msgstr ""
 
-#: includes/ARViewerWidget.php:87
+#: includes/ARViewerWidget.php:109
 msgid "Model URL"
 msgstr ""
 
-#: includes/ARViewerWidget.php:89
+#: includes/ARViewerWidget.php:111
 msgid "Direct URL to a .glb or .gltf 3D model file."
 msgstr ""
 
-#: includes/ARViewerWidget.php:91
+#: includes/ARViewerWidget.php:113
 msgid "https://example.com/model.glb"
 msgstr ""
 
-#: includes/ARViewerWidget.php:103
+#: includes/ARViewerWidget.php:125
 msgid "Model File"
 msgstr ""
 
-#: includes/ARViewerWidget.php:105
+#: includes/ARViewerWidget.php:127
 msgid "Select a .glb or .gltf model from the media library."
 msgstr ""
 
-#: includes/ARViewerWidget.php:115
+#: includes/ARViewerWidget.php:137
 msgid "Alt Text"
 msgstr ""
 
-#: includes/ARViewerWidget.php:126
+#: includes/ARViewerWidget.php:148
 msgid "Poster Source"
 msgstr ""
 
-#: includes/ARViewerWidget.php:148
+#: includes/ARViewerWidget.php:170
 msgid "Poster URL"
 msgstr ""
 
-#: includes/ARViewerWidget.php:150
-#: includes/ARViewerWidget.php:162
+#: includes/ARViewerWidget.php:172
+#: includes/ARViewerWidget.php:184
 msgid "Thumbnail displayed while the 3D model loads."
 msgstr ""
 
-#: includes/ARViewerWidget.php:160
+#: includes/ARViewerWidget.php:182
 msgid "Poster Image"
 msgstr ""
 
-#: includes/ARViewerWidget.php:176
+#: includes/ARViewerWidget.php:198
 msgid "Canvas"
 msgstr ""
 
-#: includes/ARViewerWidget.php:184
-#: includes/VideoWidget.php:115
-#: includes/VirtualTourWidget.php:57
-#: includes/Widget.php:60
+#: includes/ARViewerWidget.php:206
+#: includes/VideoWidget.php:133
+#: includes/VirtualTourWidget.php:79
+#: includes/Widget.php:81
 msgid "Width"
 msgstr ""
 
-#: includes/ARViewerWidget.php:203
-#: includes/VideoWidget.php:132
-#: includes/VirtualTourWidget.php:74
-#: includes/Widget.php:86
+#: includes/ARViewerWidget.php:225
+#: includes/VideoWidget.php:150
+#: includes/VirtualTourWidget.php:96
+#: includes/Widget.php:107
 msgid "Height"
 msgstr ""
 
-#: includes/ARViewerWidget.php:226
+#: includes/ARViewerWidget.php:248
 msgid "Camera & Display"
 msgstr ""
 
-#: includes/ARViewerWidget.php:234
+#: includes/ARViewerWidget.php:256
 msgid "Auto Rotate"
 msgstr ""
 
-#: includes/ARViewerWidget.php:236
-#: includes/ARViewerWidget.php:284
-#: includes/ARViewerWidget.php:300
-#: includes/VideoWidget.php:161
-#: includes/VideoWidget.php:174
-#: includes/VideoWidget.php:186
-#: includes/VideoWidget.php:212
-#: includes/VirtualTourWidget.php:253
-#: includes/VirtualTourWidget.php:283
-#: includes/VirtualTourWidget.php:296
-#: includes/VirtualTourWidget.php:309
-#: includes/Widget.php:129
-#: includes/Widget.php:168
-#: includes/Widget.php:180
-#: includes/Widget.php:195
-#: includes/Widget.php:209
-#: includes/Widget.php:233
-#: includes/Widget.php:249
-#: includes/Widget.php:265
-#: includes/Widget.php:281
-#: includes/Widget.php:324
-#: includes/Widget.php:352
-#: includes/Widget.php:365
-#: includes/Widget.php:434
-#: includes/Widget.php:446
-#: includes/Widget.php:457
-#: includes/Widget.php:468
-#: includes/Widget.php:479
-#: includes/Widget.php:490
-#: includes/Widget.php:639
-#: includes/Widget.php:703
-#: includes/Widget.php:720
-#: includes/Widget.php:736
+#: includes/ARViewerWidget.php:258
+#: includes/ARViewerWidget.php:306
+#: includes/ARViewerWidget.php:322
+#: includes/VideoWidget.php:179
+#: includes/VideoWidget.php:192
+#: includes/VideoWidget.php:204
+#: includes/VideoWidget.php:230
+#: includes/VirtualTourWidget.php:275
+#: includes/VirtualTourWidget.php:305
+#: includes/VirtualTourWidget.php:318
+#: includes/VirtualTourWidget.php:331
+#: includes/Widget.php:150
+#: includes/Widget.php:189
+#: includes/Widget.php:201
+#: includes/Widget.php:216
+#: includes/Widget.php:230
+#: includes/Widget.php:254
+#: includes/Widget.php:270
+#: includes/Widget.php:286
+#: includes/Widget.php:302
+#: includes/Widget.php:319
+#: includes/Widget.php:362
+#: includes/Widget.php:390
+#: includes/Widget.php:403
+#: includes/Widget.php:472
+#: includes/Widget.php:484
+#: includes/Widget.php:495
+#: includes/Widget.php:506
+#: includes/Widget.php:517
+#: includes/Widget.php:528
+#: includes/Widget.php:677
+#: includes/Widget.php:741
+#: includes/Widget.php:758
+#: includes/Widget.php:774
 msgid "Yes"
 msgstr ""
 
-#: includes/ARViewerWidget.php:237
-#: includes/ARViewerWidget.php:285
-#: includes/ARViewerWidget.php:301
-#: includes/VideoWidget.php:162
-#: includes/VideoWidget.php:175
-#: includes/VideoWidget.php:187
-#: includes/VideoWidget.php:213
-#: includes/VirtualTourWidget.php:254
-#: includes/VirtualTourWidget.php:284
-#: includes/VirtualTourWidget.php:297
-#: includes/VirtualTourWidget.php:310
-#: includes/Widget.php:130
-#: includes/Widget.php:169
-#: includes/Widget.php:181
-#: includes/Widget.php:196
-#: includes/Widget.php:210
-#: includes/Widget.php:234
-#: includes/Widget.php:250
-#: includes/Widget.php:266
-#: includes/Widget.php:282
-#: includes/Widget.php:325
-#: includes/Widget.php:353
-#: includes/Widget.php:366
-#: includes/Widget.php:435
-#: includes/Widget.php:447
-#: includes/Widget.php:458
-#: includes/Widget.php:469
-#: includes/Widget.php:480
-#: includes/Widget.php:491
-#: includes/Widget.php:640
-#: includes/Widget.php:704
-#: includes/Widget.php:721
-#: includes/Widget.php:737
+#: includes/ARViewerWidget.php:259
+#: includes/ARViewerWidget.php:307
+#: includes/ARViewerWidget.php:323
+#: includes/VideoWidget.php:180
+#: includes/VideoWidget.php:193
+#: includes/VideoWidget.php:205
+#: includes/VideoWidget.php:231
+#: includes/VirtualTourWidget.php:276
+#: includes/VirtualTourWidget.php:306
+#: includes/VirtualTourWidget.php:319
+#: includes/VirtualTourWidget.php:332
+#: includes/Widget.php:151
+#: includes/Widget.php:190
+#: includes/Widget.php:202
+#: includes/Widget.php:217
+#: includes/Widget.php:231
+#: includes/Widget.php:255
+#: includes/Widget.php:271
+#: includes/Widget.php:287
+#: includes/Widget.php:303
+#: includes/Widget.php:320
+#: includes/Widget.php:363
+#: includes/Widget.php:391
+#: includes/Widget.php:404
+#: includes/Widget.php:473
+#: includes/Widget.php:485
+#: includes/Widget.php:496
+#: includes/Widget.php:507
+#: includes/Widget.php:518
+#: includes/Widget.php:529
+#: includes/Widget.php:678
+#: includes/Widget.php:742
+#: includes/Widget.php:759
+#: includes/Widget.php:775
 msgid "No"
 msgstr ""
 
-#: includes/ARViewerWidget.php:247
+#: includes/ARViewerWidget.php:269
 msgid "Shadow Intensity"
 msgstr ""
 
-#: includes/ARViewerWidget.php:260
+#: includes/ARViewerWidget.php:282
 msgid "Pro Features"
 msgstr ""
 
-#: includes/ARViewerWidget.php:269
+#: includes/ARViewerWidget.php:291
 msgid "Camera Orbit"
 msgstr ""
 
-#: includes/ARViewerWidget.php:273
-#: includes/ARViewerWidget.php:289
-#: includes/ARViewerWidget.php:305
-#: includes/ARViewerWidget.php:343
-#: includes/ARViewerWidget.php:394
-#: includes/VideoWidget.php:165
-#: includes/VideoWidget.php:190
-#: includes/VideoWidget.php:227
-#: includes/VideoWidget.php:250
-#: includes/VideoWidget.php:262
-#: includes/VirtualTourWidget.php:287
-#: includes/VirtualTourWidget.php:300
-#: includes/VirtualTourWidget.php:325
-#: includes/VirtualTourWidget.php:348
-#: includes/VirtualTourWidget.php:360
-#: includes/VirtualTourWidget.php:372
-#: includes/Widget.php:240
-#: includes/Widget.php:256
-#: includes/Widget.php:272
-#: includes/Widget.php:288
-#: includes/Widget.php:328
-#: includes/Widget.php:356
-#: includes/Widget.php:369
+#: includes/ARViewerWidget.php:295
+#: includes/ARViewerWidget.php:311
+#: includes/ARViewerWidget.php:327
+#: includes/ARViewerWidget.php:365
+#: includes/ARViewerWidget.php:416
+#: includes/VideoWidget.php:183
+#: includes/VideoWidget.php:208
+#: includes/VideoWidget.php:245
+#: includes/VideoWidget.php:268
+#: includes/VideoWidget.php:280
+#: includes/VirtualTourWidget.php:309
+#: includes/VirtualTourWidget.php:322
+#: includes/VirtualTourWidget.php:347
+#: includes/VirtualTourWidget.php:370
+#: includes/VirtualTourWidget.php:382
+#: includes/VirtualTourWidget.php:409
+#: includes/Widget.php:261
+#: includes/Widget.php:277
+#: includes/Widget.php:293
+#: includes/Widget.php:326
+#: includes/Widget.php:366
+#: includes/Widget.php:394
+#: includes/Widget.php:407
 msgid "Available in Pro version"
 msgstr ""
 
-#: includes/ARViewerWidget.php:274
+#: includes/ARViewerWidget.php:296
 msgid "Initial camera angle. e.g. 45deg 55deg 4m"
 msgstr ""
 
-#: includes/ARViewerWidget.php:282
+#: includes/ARViewerWidget.php:304
 msgid "Disable Zoom"
 msgstr ""
 
-#: includes/ARViewerWidget.php:290
+#: includes/ARViewerWidget.php:312
 msgid "Prevent users from zooming in or out."
 msgstr ""
 
-#: includes/ARViewerWidget.php:298
+#: includes/ARViewerWidget.php:320
 msgid "Disable Tap to Rotate"
 msgstr ""
 
-#: includes/ARViewerWidget.php:306
+#: includes/ARViewerWidget.php:328
 msgid "Prevent tap-to-rotate gesture on touch devices."
 msgstr ""
 
-#: includes/ARViewerWidget.php:319
+#: includes/ARViewerWidget.php:341
 msgid "Light & Environment"
 msgstr ""
 
-#: includes/ARViewerWidget.php:327
+#: includes/ARViewerWidget.php:349
 msgid "Environment Image Source"
 msgstr ""
 
-#: includes/ARViewerWidget.php:344
+#: includes/ARViewerWidget.php:366
 msgid "HDR image for lighting and reflections."
 msgstr ""
 
-#: includes/ARViewerWidget.php:352
+#: includes/ARViewerWidget.php:374
 msgid "Environment Image URL"
 msgstr ""
 
-#: includes/ARViewerWidget.php:354
+#: includes/ARViewerWidget.php:376
 msgid "HDR image used for reflections and lighting."
 msgstr ""
 
-#: includes/ARViewerWidget.php:364
+#: includes/ARViewerWidget.php:386
 msgid "Environment Image"
 msgstr ""
 
-#: includes/ARViewerWidget.php:366
+#: includes/ARViewerWidget.php:388
 msgid "Select an HDR image from the media library."
 msgstr ""
 
-#: includes/ARViewerWidget.php:377
+#: includes/ARViewerWidget.php:399
 msgid "Skybox Image Source"
 msgstr ""
 
-#: includes/ARViewerWidget.php:395
+#: includes/ARViewerWidget.php:417
 msgid "Background skybox image for the scene."
 msgstr ""
 
-#: includes/ARViewerWidget.php:403
+#: includes/ARViewerWidget.php:425
 msgid "Skybox Image URL"
 msgstr ""
 
-#: includes/ARViewerWidget.php:414
+#: includes/ARViewerWidget.php:436
 msgid "Skybox Image"
 msgstr ""
 
-#: includes/ARViewerWidget.php:431
-#: includes/ARViewerWidget.php:439
-#: includes/Widget.php:829
+#: includes/ARViewerWidget.php:453
+#: includes/ARViewerWidget.php:461
+#: includes/Widget.php:867
 msgid "Alignment"
 msgstr ""
 
-#: includes/ARViewerWidget.php:444
-#: includes/Widget.php:833
+#: includes/ARViewerWidget.php:466
+#: includes/Widget.php:871
 msgid "Left"
 msgstr ""
 
-#: includes/ARViewerWidget.php:448
-#: includes/Widget.php:837
+#: includes/ARViewerWidget.php:470
+#: includes/Widget.php:875
 msgid "Center"
 msgstr ""
 
-#: includes/ARViewerWidget.php:452
-#: includes/Widget.php:841
+#: includes/ARViewerWidget.php:474
+#: includes/Widget.php:879
 msgid "Right"
 msgstr ""
 
-#: includes/ARViewerWidget.php:485
+#: includes/ARViewerWidget.php:507
 msgid "Please provide a 3D model source (.glb / .gltf)."
 msgstr ""
 
-#: includes/Shortcode.php:254
+#: includes/Shortcode.php:257
 msgid "Please provide a scenes attribute for [psv_tour]."
 msgstr ""
 
-#: includes/Shortcode.php:259
+#: includes/Shortcode.php:262
 msgid "Invalid scenes JSON in [psv_tour]."
 msgstr ""
 
-#: includes/Shortcode.php:320
+#: includes/Shortcode.php:323
 msgid "No valid scenes found."
 msgstr ""
 
-#: includes/Shortcode.php:428
+#: includes/Shortcode.php:431
 msgid "Please provide a src attribute for [psv_video]."
 msgstr ""
 
-#: includes/Shortcode.php:527
+#: includes/Shortcode.php:530
 msgid "Please provide a src attribute for [psv_ar]. Example: src=\"https://example.com/model.glb\""
 msgstr ""
 
@@ -387,547 +387,564 @@ msgid "Failed to delete shortcode"
 msgstr ""
 
 #: includes/VideoWidget.php:21
-msgid "PSV 360° Video"
+msgid "360° Video Player"
 msgstr ""
 
-#: includes/VideoWidget.php:48
+#: includes/VideoWidget.php:66
 msgid "Video"
 msgstr ""
 
-#: includes/VideoWidget.php:56
+#: includes/VideoWidget.php:74
 msgid "Video Source"
 msgstr ""
 
-#: includes/VideoWidget.php:60
+#: includes/VideoWidget.php:78
 msgid "URL"
 msgstr ""
 
-#: includes/VideoWidget.php:69
+#: includes/VideoWidget.php:87
 msgid "Video URL"
 msgstr ""
 
-#: includes/VideoWidget.php:71
+#: includes/VideoWidget.php:89
 msgid "https://example.com/360-video.mp4"
 msgstr ""
 
-#: includes/VideoWidget.php:81
+#: includes/VideoWidget.php:99
 msgid "Upload Video"
 msgstr ""
 
-#: includes/VideoWidget.php:92
-#: includes/VideoWidget.php:234
-#: includes/VirtualTourWidget.php:132
-#: includes/VirtualTourWidget.php:332
-#: includes/Widget.php:103
+#: includes/VideoWidget.php:110
+#: includes/VideoWidget.php:252
+#: includes/VirtualTourWidget.php:154
+#: includes/VirtualTourWidget.php:354
+#: includes/Widget.php:124
 msgid "Caption"
 msgstr ""
 
-#: includes/VideoWidget.php:94
+#: includes/VideoWidget.php:112
 msgid "360° Video Demo"
 msgstr ""
 
-#: includes/VideoWidget.php:107
-#: includes/VirtualTourWidget.php:49
+#: includes/VideoWidget.php:125
+#: includes/VirtualTourWidget.php:71
 msgid "Layout"
 msgstr ""
 
-#: includes/VideoWidget.php:151
+#: includes/VideoWidget.php:169
 msgid "Playback"
 msgstr ""
 
-#: includes/VideoWidget.php:159
+#: includes/VideoWidget.php:177
 msgid "Autoplay"
 msgstr ""
 
-#: includes/VideoWidget.php:165
+#: includes/VideoWidget.php:183
 msgid "Browsers may block autoplay without mute."
 msgstr ""
 
-#: includes/VideoWidget.php:172
+#: includes/VideoWidget.php:190
 msgid "Muted"
 msgstr ""
 
-#: includes/VideoWidget.php:184
+#: includes/VideoWidget.php:202
 msgid "Loop"
 msgstr ""
 
-#: includes/VideoWidget.php:202
-#: includes/Widget.php:142
+#: includes/VideoWidget.php:220
+#: includes/Widget.php:163
 msgid "Controls"
 msgstr ""
 
-#: includes/VideoWidget.php:210
-#: includes/VirtualTourWidget.php:307
-#: includes/Widget.php:166
+#: includes/VideoWidget.php:228
+#: includes/VirtualTourWidget.php:329
+#: includes/Widget.php:187
 msgid "Show Navbar"
 msgstr ""
 
-#: includes/VideoWidget.php:222
-#: includes/VirtualTourWidget.php:320
-#: photo-sphere-viewer.php:191
+#: includes/VideoWidget.php:240
+#: includes/VirtualTourWidget.php:342
+#: photo-sphere-viewer.php:241
 msgid "Zoom Controls"
 msgstr ""
 
-#: includes/VideoWidget.php:245
-#: includes/VirtualTourWidget.php:343
+#: includes/VideoWidget.php:263
+#: includes/VirtualTourWidget.php:365
 msgid "Fullscreen"
 msgstr ""
 
-#: includes/VideoWidget.php:257
-#: includes/VirtualTourWidget.php:367
+#: includes/VideoWidget.php:275
+#: includes/VirtualTourWidget.php:404
 msgid "Download"
 msgstr ""
 
-#: includes/VideoWidget.php:274
-#: includes/VirtualTourWidget.php:384
-#: includes/Widget.php:785
+#: includes/VideoWidget.php:292
+#: includes/VirtualTourWidget.php:421
+#: includes/Widget.php:823
 msgid "Navbar"
 msgstr ""
 
-#: includes/VideoWidget.php:282
-#: includes/VirtualTourWidget.php:392
-#: includes/Widget.php:792
+#: includes/VideoWidget.php:300
+#: includes/VirtualTourWidget.php:429
+#: includes/Widget.php:830
 msgid "Background"
 msgstr ""
 
-#: includes/VideoWidget.php:293
-#: includes/VirtualTourWidget.php:403
+#: includes/VideoWidget.php:311
+#: includes/VirtualTourWidget.php:440
 msgid "Caption Color"
 msgstr ""
 
-#: includes/VideoWidget.php:305
-#: includes/VirtualTourWidget.php:415
-#: includes/Widget.php:822
+#: includes/VideoWidget.php:323
+#: includes/VirtualTourWidget.php:452
+#: includes/Widget.php:860
 msgid "Typography"
 msgstr ""
 
-#: includes/VideoWidget.php:326
+#: includes/VideoWidget.php:344
 msgid "Please provide a 360° video source."
 msgstr ""
 
 #: includes/VirtualTourWidget.php:22
-msgid "PSV Virtual Tour"
+msgid "360° Virtual Tour"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:93
+#: includes/VirtualTourWidget.php:115
 msgid "Scenes"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:103
+#: includes/VirtualTourWidget.php:125
 msgid "Scene Name"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:105
+#: includes/VirtualTourWidget.php:127
 msgid "Scene"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:113
-#: includes/Widget.php:664
+#: includes/VirtualTourWidget.php:135
+#: includes/Widget.php:702
 msgid "Panorama Image"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:122
-#: includes/Widget.php:675
+#: includes/VirtualTourWidget.php:144
+#: includes/Widget.php:713
 msgid "Thumbnail"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:124
+#: includes/VirtualTourWidget.php:146
 msgid "Optional. Used in the gallery bar if enabled."
 msgstr ""
 
-#: includes/VirtualTourWidget.php:141
+#: includes/VirtualTourWidget.php:163
 msgid "Starting Yaw (°)"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:152
+#: includes/VirtualTourWidget.php:174
 msgid "Starting Pitch (°)"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:163
+#: includes/VirtualTourWidget.php:185
 msgid "Linked Scenes"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:165
+#: includes/VirtualTourWidget.php:187
 msgid "Comma-separated scene numbers to link to, e.g. \"2,3\". Scene numbers start from 1."
 msgstr ""
 
-#: includes/VirtualTourWidget.php:174
+#: includes/VirtualTourWidget.php:196
 msgid "Link Yaw Positions (°)"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:176
+#: includes/VirtualTourWidget.php:198
 msgid "Comma-separated yaw angles for each link arrow. If empty, auto-distributed evenly."
 msgstr ""
 
-#: includes/VirtualTourWidget.php:185
+#: includes/VirtualTourWidget.php:207
 msgid "Tour Scenes"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:190
+#: includes/VirtualTourWidget.php:212
 msgid "Key Biscayne 1"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:193
+#: includes/VirtualTourWidget.php:215
 msgid "Key Biscayne — Scene 1"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:200
+#: includes/VirtualTourWidget.php:222
 msgid "Key Biscayne 2"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:203
+#: includes/VirtualTourWidget.php:225
 msgid "Key Biscayne — Scene 2"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:210
+#: includes/VirtualTourWidget.php:232
 msgid "Key Biscayne 3"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:213
+#: includes/VirtualTourWidget.php:235
 msgid "Key Biscayne — Scene 3"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:232
+#: includes/VirtualTourWidget.php:254
 msgid "Tour Settings"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:240
+#: includes/VirtualTourWidget.php:262
 msgid "Start Scene Number"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:244
+#: includes/VirtualTourWidget.php:266
 msgid "Which scene to show first (1-indexed)."
 msgstr ""
 
-#: includes/VirtualTourWidget.php:251
-#: includes/Widget.php:127
+#: includes/VirtualTourWidget.php:273
+#: includes/Widget.php:148
 msgid "Use Original Image (Full Resolution)"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:258
+#: includes/VirtualTourWidget.php:280
 msgid "Available in Pro version — loads each scene's un-scaled original upload for true 360° detail."
 msgstr ""
 
-#: includes/VirtualTourWidget.php:259
+#: includes/VirtualTourWidget.php:281
 msgid "Recommended for high-resolution panoramas (e.g. DJI Matrice). Loads each scene's original uploaded file instead of WordPress's auto-scaled copy."
 msgstr ""
 
-#: includes/VirtualTourWidget.php:281
+#: includes/VirtualTourWidget.php:303
 msgid "Show Scene Gallery"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:287
+#: includes/VirtualTourWidget.php:309
 msgid "Show a thumbnail gallery bar of all scenes."
 msgstr ""
 
-#: includes/VirtualTourWidget.php:294
+#: includes/VirtualTourWidget.php:316
 msgid "Show Compass"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:355
+#: includes/VirtualTourWidget.php:377
 msgid "Autorotate"
 msgstr ""
 
-#: includes/VirtualTourWidget.php:435
+#: includes/VirtualTourWidget.php:389
+#: includes/Widget.php:300
+msgid "Autorotate Autoplay"
+msgstr ""
+
+#: includes/VirtualTourWidget.php:397
+msgid "When enabled, the panorama starts rotating automatically. When disabled, the autorotate button is shown but rotation must be started manually."
+msgstr ""
+
+#: includes/VirtualTourWidget.php:472
 msgid "Please add at least one scene."
 msgstr ""
 
-#: includes/Widget.php:53
+#: includes/Widget.php:27
+msgid "360° Panorama Viewer"
+msgstr ""
+
+#: includes/Widget.php:74
 msgid "Content"
 msgstr ""
 
-#: includes/Widget.php:107
+#: includes/Widget.php:128
 msgid "Type your title here"
 msgstr ""
 
-#: includes/Widget.php:115
+#: includes/Widget.php:136
 msgid "Image"
 msgstr ""
 
-#: includes/Widget.php:134
+#: includes/Widget.php:155
 msgid "Available in Pro version — loads the un-scaled original upload for true 360° detail (DJI Matrice etc.)."
 msgstr ""
 
-#: includes/Widget.php:135
+#: includes/Widget.php:156
 msgid "Recommended for high-resolution panoramas (e.g. DJI Matrice). Loads the original uploaded file instead of WordPress's auto-scaled copy. Disable only if your CDN/hosting cannot serve very large images."
 msgstr ""
 
-#: includes/Widget.php:152
+#: includes/Widget.php:173
 msgid "Standard"
 msgstr ""
 
-#: includes/Widget.php:158
+#: includes/Widget.php:179
 msgid "N A V B A R"
 msgstr ""
 
-#: includes/Widget.php:178
+#: includes/Widget.php:199
 msgid "Show Caption"
 msgstr ""
 
-#: includes/Widget.php:193
+#: includes/Widget.php:214
 msgid "Show Zoom"
 msgstr ""
 
-#: includes/Widget.php:207
+#: includes/Widget.php:228
 msgid "Show Download"
 msgstr ""
 
-#: includes/Widget.php:222
+#: includes/Widget.php:243
 msgid "Premium Features"
 msgstr ""
 
-#: includes/Widget.php:231
+#: includes/Widget.php:252
 msgid "Show Move"
 msgstr ""
 
-#: includes/Widget.php:247
+#: includes/Widget.php:268
 msgid "Show Fullscreen"
 msgstr ""
 
-#: includes/Widget.php:263
+#: includes/Widget.php:284
 msgid "Show Autorotate"
 msgstr ""
 
-#: includes/Widget.php:279
+#: includes/Widget.php:310
+msgid "When enabled, the panorama starts rotating automatically. When disabled, the autorotate button is shown in the navbar but rotation must be started manually."
+msgstr ""
+
+#: includes/Widget.php:317
 msgid "Show Description"
 msgstr ""
 
-#: includes/Widget.php:295
+#: includes/Widget.php:333
 msgid "Description Text"
 msgstr ""
 
-#: includes/Widget.php:313
+#: includes/Widget.php:351
 msgid "Premium Plugins"
 msgstr ""
 
-#: includes/Widget.php:322
-#: photo-sphere-viewer.php:223
+#: includes/Widget.php:360
+#: photo-sphere-viewer.php:273
 msgid "Compass Overlay"
 msgstr ""
 
-#: includes/Widget.php:328
+#: includes/Widget.php:366
 msgid "Show a compass indicator on the viewer."
 msgstr ""
 
-#: includes/Widget.php:335
+#: includes/Widget.php:373
 msgid "Compass Size"
 msgstr ""
 
-#: includes/Widget.php:350
+#: includes/Widget.php:388
 msgid "Gyroscope (Mobile)"
 msgstr ""
 
-#: includes/Widget.php:356
+#: includes/Widget.php:394
 msgid "Enable device orientation control on mobile. Requires HTTPS."
 msgstr ""
 
-#: includes/Widget.php:363
-#: photo-sphere-viewer.php:239
+#: includes/Widget.php:401
+#: photo-sphere-viewer.php:289
 msgid "Restrict Viewing Angle"
 msgstr ""
 
-#: includes/Widget.php:369
+#: includes/Widget.php:407
 msgid "Limit horizontal and vertical viewing angles."
 msgstr ""
 
-#: includes/Widget.php:376
+#: includes/Widget.php:414
 msgid "Min Yaw (°)"
 msgstr ""
 
-#: includes/Widget.php:390
+#: includes/Widget.php:428
 msgid "Max Yaw (°)"
 msgstr ""
 
-#: includes/Widget.php:404
+#: includes/Widget.php:442
 msgid "Min Pitch (°)"
 msgstr ""
 
-#: includes/Widget.php:418
+#: includes/Widget.php:456
 msgid "Max Pitch (°)"
 msgstr ""
 
-#: includes/Widget.php:432
+#: includes/Widget.php:470
 msgid "Fisheye"
 msgstr ""
 
-#: includes/Widget.php:444
+#: includes/Widget.php:482
 msgid "MouseWheel"
 msgstr ""
 
-#: includes/Widget.php:455
+#: includes/Widget.php:493
 msgid "MouseWheel CTRL Key"
 msgstr ""
 
-#: includes/Widget.php:466
+#: includes/Widget.php:504
 msgid "Touch Move Two Fingers"
 msgstr ""
 
-#: includes/Widget.php:477
+#: includes/Widget.php:515
 msgid "Mouse Move"
 msgstr ""
 
-#: includes/Widget.php:488
+#: includes/Widget.php:526
 msgid "Capture Cursor"
 msgstr ""
 
-#: includes/Widget.php:501
+#: includes/Widget.php:539
 msgid "Advanced"
 msgstr ""
 
-#: includes/Widget.php:507
+#: includes/Widget.php:545
 msgid "MinFov"
 msgstr ""
 
-#: includes/Widget.php:508
+#: includes/Widget.php:546
 msgid "Minimal field of view (maximum zoom), between 1 and maxFov."
 msgstr ""
 
-#: includes/Widget.php:519
+#: includes/Widget.php:557
 msgid "MaxFov"
 msgstr ""
 
-#: includes/Widget.php:520
+#: includes/Widget.php:558
 msgid "Maximum field of view (minimum zoom), between minFov and 180."
 msgstr ""
 
-#: includes/Widget.php:531
+#: includes/Widget.php:569
 msgid "Zoom Level"
 msgstr ""
 
-#: includes/Widget.php:532
+#: includes/Widget.php:570
 msgid "Default zoom level, between 1 and maxFov."
 msgstr ""
 
-#: includes/Widget.php:540
+#: includes/Widget.php:578
 msgid "Starting Yaw (horizontal)"
 msgstr ""
 
-#: includes/Widget.php:541
+#: includes/Widget.php:579
 msgid "Initial horizontal angle in degrees, between -180 and 180."
 msgstr ""
 
-#: includes/Widget.php:552
+#: includes/Widget.php:590
 msgid "Starting Pitch (vertical)"
 msgstr ""
 
-#: includes/Widget.php:553
+#: includes/Widget.php:591
 msgid "Initial vertical angle in degrees, between -90 and 90."
 msgstr ""
 
-#: includes/Widget.php:564
+#: includes/Widget.php:602
 msgid "LongiTude Range"
 msgstr ""
 
-#: includes/Widget.php:565
+#: includes/Widget.php:603
 msgid "Longitude range, between -180 and 180."
 msgstr ""
 
-#: includes/Widget.php:573
+#: includes/Widget.php:611
 msgid "Latitude Range"
 msgstr ""
 
-#: includes/Widget.php:574
+#: includes/Widget.php:612
 msgid "Latitude range, between -90 and 90."
 msgstr ""
 
-#: includes/Widget.php:582
+#: includes/Widget.php:620
 msgid "Auto Rotate Delay"
 msgstr ""
 
-#: includes/Widget.php:583
+#: includes/Widget.php:621
 msgid "Auto rotate delay, in milliseconds."
 msgstr ""
 
-#: includes/Widget.php:594
+#: includes/Widget.php:632
 msgid "Move Speed"
 msgstr ""
 
-#: includes/Widget.php:595
+#: includes/Widget.php:633
 msgid "Move speed, in pixels per second."
 msgstr ""
 
-#: includes/Widget.php:603
+#: includes/Widget.php:641
 msgid "Mouse Wheel Speed"
 msgstr ""
 
-#: includes/Widget.php:604
+#: includes/Widget.php:642
 msgid "Mouse wheel speed, in pixels per second."
 msgstr ""
 
-#: includes/Widget.php:613
+#: includes/Widget.php:651
 msgid "Zoom Button Increment"
 msgstr ""
 
-#: includes/Widget.php:614
+#: includes/Widget.php:652
 msgid "Zoom button increment, in degrees."
 msgstr ""
 
-#: includes/Widget.php:629
-#: photo-sphere-viewer.php:287
+#: includes/Widget.php:667
+#: photo-sphere-viewer.php:337
 msgid "Gallery"
 msgstr ""
 
-#: includes/Widget.php:637
+#: includes/Widget.php:675
 msgid "Enable Gallery"
 msgstr ""
 
-#: includes/Widget.php:643
+#: includes/Widget.php:681
 msgid "Adds a gallery bar at the bottom to switch between multiple panoramas."
 msgstr ""
 
-#: includes/Widget.php:653
+#: includes/Widget.php:691
 msgid "Name"
 msgstr ""
 
-#: includes/Widget.php:655
+#: includes/Widget.php:693
 msgid "Panorama"
 msgstr ""
 
-#: includes/Widget.php:677
+#: includes/Widget.php:715
 msgid "Optional. If empty, the panorama image is used."
 msgstr ""
 
-#: includes/Widget.php:687
+#: includes/Widget.php:725
 msgid "Gallery Items"
 msgstr ""
 
-#: includes/Widget.php:701
+#: includes/Widget.php:739
 msgid "Visible On Load"
 msgstr ""
 
-#: includes/Widget.php:707
+#: includes/Widget.php:745
 msgid "Show the gallery panel when the viewer first loads."
 msgstr ""
 
-#: includes/Widget.php:718
+#: includes/Widget.php:756
 msgid "Hide On Click"
 msgstr ""
 
-#: includes/Widget.php:724
+#: includes/Widget.php:762
 msgid "Hide the gallery after clicking an item."
 msgstr ""
 
-#: includes/Widget.php:734
+#: includes/Widget.php:772
 msgid "Navigation Arrows"
 msgstr ""
 
-#: includes/Widget.php:740
+#: includes/Widget.php:778
 msgid "Show left/right arrows on the gallery bar."
 msgstr ""
 
-#: includes/Widget.php:750
+#: includes/Widget.php:788
 msgid "Thumbnail Width"
 msgstr ""
 
-#: includes/Widget.php:765
+#: includes/Widget.php:803
 msgid "Thumbnail Height"
 msgstr ""
 
-#: includes/Widget.php:802
+#: includes/Widget.php:840
 msgid "Title"
 msgstr ""
 
-#: includes/Widget.php:810
+#: includes/Widget.php:848
 msgid "Color"
 msgstr ""
 
@@ -951,6 +968,10 @@ msgstr ""
 msgid "Embed immersive 360° video with playback controls."
 msgstr ""
 
+#: includes/WidgetSettings.php:63
+msgid "AR 3D Viewer"
+msgstr ""
+
 #: includes/WidgetSettings.php:64
 msgid "Interactive 3D model viewer with AR support (glb / gltf)."
 msgstr ""
@@ -968,192 +989,192 @@ msgstr ""
 msgid "Widget settings saved"
 msgstr ""
 
-#: photo-sphere-viewer.php:175
+#: photo-sphere-viewer.php:225
 msgid "Navigation Move"
 msgstr ""
 
-#: photo-sphere-viewer.php:176
+#: photo-sphere-viewer.php:226
 msgid "Enable advanced move controls in navbar with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:178
-#: photo-sphere-viewer.php:186
-#: photo-sphere-viewer.php:194
-#: photo-sphere-viewer.php:202
-#: photo-sphere-viewer.php:210
-#: photo-sphere-viewer.php:218
-#: photo-sphere-viewer.php:226
-#: photo-sphere-viewer.php:234
-#: photo-sphere-viewer.php:242
-#: photo-sphere-viewer.php:258
-#: photo-sphere-viewer.php:266
-#: photo-sphere-viewer.php:274
-#: photo-sphere-viewer.php:282
-#: photo-sphere-viewer.php:290
-#: photo-sphere-viewer.php:298
-#: photo-sphere-viewer.php:307
-#: photo-sphere-viewer.php:315
-#: photo-sphere-viewer.php:323
-#: photo-sphere-viewer.php:331
-#: photo-sphere-viewer.php:339
-msgid "Upgrade"
-msgstr ""
-
-#: photo-sphere-viewer.php:179
-#: photo-sphere-viewer.php:187
-#: photo-sphere-viewer.php:195
-#: photo-sphere-viewer.php:203
-#: photo-sphere-viewer.php:211
-#: photo-sphere-viewer.php:219
-#: photo-sphere-viewer.php:227
-#: photo-sphere-viewer.php:235
-#: photo-sphere-viewer.php:243
-#: photo-sphere-viewer.php:259
-#: photo-sphere-viewer.php:267
-#: photo-sphere-viewer.php:275
-#: photo-sphere-viewer.php:283
-#: photo-sphere-viewer.php:291
-#: photo-sphere-viewer.php:299
+#: photo-sphere-viewer.php:228
+#: photo-sphere-viewer.php:236
+#: photo-sphere-viewer.php:244
+#: photo-sphere-viewer.php:252
+#: photo-sphere-viewer.php:260
+#: photo-sphere-viewer.php:268
+#: photo-sphere-viewer.php:276
+#: photo-sphere-viewer.php:284
+#: photo-sphere-viewer.php:292
 #: photo-sphere-viewer.php:308
 #: photo-sphere-viewer.php:316
 #: photo-sphere-viewer.php:324
 #: photo-sphere-viewer.php:332
 #: photo-sphere-viewer.php:340
+#: photo-sphere-viewer.php:348
+#: photo-sphere-viewer.php:357
+#: photo-sphere-viewer.php:365
+#: photo-sphere-viewer.php:373
+#: photo-sphere-viewer.php:381
+#: photo-sphere-viewer.php:389
+msgid "Upgrade"
+msgstr ""
+
+#: photo-sphere-viewer.php:229
+#: photo-sphere-viewer.php:237
+#: photo-sphere-viewer.php:245
+#: photo-sphere-viewer.php:253
+#: photo-sphere-viewer.php:261
+#: photo-sphere-viewer.php:269
+#: photo-sphere-viewer.php:277
+#: photo-sphere-viewer.php:285
+#: photo-sphere-viewer.php:293
+#: photo-sphere-viewer.php:309
+#: photo-sphere-viewer.php:317
+#: photo-sphere-viewer.php:325
+#: photo-sphere-viewer.php:333
+#: photo-sphere-viewer.php:341
+#: photo-sphere-viewer.php:349
+#: photo-sphere-viewer.php:358
+#: photo-sphere-viewer.php:366
+#: photo-sphere-viewer.php:374
+#: photo-sphere-viewer.php:382
+#: photo-sphere-viewer.php:390
 msgid "Upgrade Now"
 msgstr ""
 
-#: photo-sphere-viewer.php:183
+#: photo-sphere-viewer.php:233
 msgid "Description Panel"
 msgstr ""
 
-#: photo-sphere-viewer.php:184
+#: photo-sphere-viewer.php:234
 msgid "Unlock description panel support in navbar with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:192
+#: photo-sphere-viewer.php:242
 msgid "Unlock zoom controls for this viewer with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:199
+#: photo-sphere-viewer.php:249
 msgid "Fullscreen Control"
 msgstr ""
 
-#: photo-sphere-viewer.php:200
+#: photo-sphere-viewer.php:250
 msgid "Unlock fullscreen control for this viewer with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:207
+#: photo-sphere-viewer.php:257
 msgid "Autorotate Control"
 msgstr ""
 
-#: photo-sphere-viewer.php:208
+#: photo-sphere-viewer.php:258
 msgid "Unlock autorotate control in navbar with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:215
+#: photo-sphere-viewer.php:265
 msgid "Download Control"
 msgstr ""
 
-#: photo-sphere-viewer.php:216
+#: photo-sphere-viewer.php:266
 msgid "Unlock download control in navbar with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:224
+#: photo-sphere-viewer.php:274
 msgid "Unlock compass overlay with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:231
+#: photo-sphere-viewer.php:281
 msgid "Gyroscope"
 msgstr ""
 
-#: photo-sphere-viewer.php:232
+#: photo-sphere-viewer.php:282
 msgid "Unlock gyroscope support on mobile with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:240
+#: photo-sphere-viewer.php:290
 msgid "Unlock visible range limits with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:255
+#: photo-sphere-viewer.php:305
 msgid "Tour Gallery"
 msgstr ""
 
-#: photo-sphere-viewer.php:256
+#: photo-sphere-viewer.php:306
 msgid "Unlock scene gallery navigation with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:263
+#: photo-sphere-viewer.php:313
 msgid "Tour Compass"
 msgstr ""
 
-#: photo-sphere-viewer.php:264
+#: photo-sphere-viewer.php:314
 msgid "Unlock compass support in virtual tours with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:271
+#: photo-sphere-viewer.php:321
 msgid "Video Autoplay"
 msgstr ""
 
-#: photo-sphere-viewer.php:272
+#: photo-sphere-viewer.php:322
 msgid "Unlock autoplay for 360° videos with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:279
+#: photo-sphere-viewer.php:329
 msgid "Video Loop"
 msgstr ""
 
-#: photo-sphere-viewer.php:280
+#: photo-sphere-viewer.php:330
 msgid "Unlock loop playback for 360° videos with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:288
+#: photo-sphere-viewer.php:338
 msgid "Unlock gallery functionality with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:295
+#: photo-sphere-viewer.php:345
 msgid "Full-Resolution Original Image"
 msgstr ""
 
-#: photo-sphere-viewer.php:296
+#: photo-sphere-viewer.php:346
 msgid "Load the un-scaled original upload (e.g. DJI Matrice panoramas) instead of WordPress's auto-generated scaled copy. Required for true 360° detail. Unlocks with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:304
+#: photo-sphere-viewer.php:354
 msgid "AR Camera Orbit"
 msgstr ""
 
-#: photo-sphere-viewer.php:305
+#: photo-sphere-viewer.php:355
 msgid "Set a custom initial camera angle for AR 3D models with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:312
+#: photo-sphere-viewer.php:362
 msgid "AR Disable Zoom"
 msgstr ""
 
-#: photo-sphere-viewer.php:313
+#: photo-sphere-viewer.php:363
 msgid "Prevent users from zooming in 3D models with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:320
+#: photo-sphere-viewer.php:370
 msgid "AR Disable Tap to Rotate"
 msgstr ""
 
-#: photo-sphere-viewer.php:321
+#: photo-sphere-viewer.php:371
 msgid "Disable tap-to-rotate gesture on 3D models with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:328
+#: photo-sphere-viewer.php:378
 msgid "AR Environment Image"
 msgstr ""
 
-#: photo-sphere-viewer.php:329
+#: photo-sphere-viewer.php:379
 msgid "Add HDR environment image for realistic 3D model lighting with Photo Sphere Viewer Pro."
 msgstr ""
 
-#: photo-sphere-viewer.php:336
+#: photo-sphere-viewer.php:386
 msgid "AR Skybox Image"
 msgstr ""
 
-#: photo-sphere-viewer.php:337
+#: photo-sphere-viewer.php:387
 msgid "Set a custom skybox background for 3D model scenes with Photo Sphere Viewer Pro."
 msgstr ""

@@ -4,7 +4,7 @@
  * Plugin Name: Photo Sphere Viewer
  * Plugin URI: https://wpxero.com/plugins/photo-sphere-viewer/
  * Description: Photo Sphere Viewer renders 360° panoramas shots with Photo Sphere, the new camera mode of Android 4.2 Jelly Bean and above. It also supports cube panoramas.
- * Version: 2.2.1
+ * Version: 2.2.2
  * Author: WPXERO
  * Author URI: https://wpxero.com/
  * Text Domain: photo-sphere-viewer
@@ -28,7 +28,7 @@ if (!defined('ABSPATH')) {
 
 
 // Some pre define value for easy use const  as ;
-define('PSV_VER', '2.2.1');
+define('PSV_VER', '2.2.2');
 define('PSV__FILE__', __FILE__);
 define('PSV_URL', plugins_url('/', PSV__FILE__));
 define('PSV_ASSETS_URL', PSV_URL . 'assets/');
@@ -71,6 +71,10 @@ final class PhotoSphereViewerPlugin {
         add_action('elementor/widgets/register', [$this, 'init_widgets']);
         add_action('elementor/elements/categories_registered', [$this, 'register_new_category']);
         add_action('elementor/editor/after_enqueue_scripts', [$this, 'inject_elementor_promotion_control_data']);
+
+        // Custom widget icons in the Elementor panel
+        add_action('elementor/editor/after_enqueue_styles', [$this, 'enqueue_widget_icons_css']);
+        add_action('elementor/preview/enqueue_styles', [$this, 'enqueue_widget_icons_css']);
 
         // Ensure model-viewer gets type="module" when output by WordPress
         add_filter('script_loader_tag', [$this, 'add_ar_script_module_type'], 10, 2);
@@ -141,6 +145,37 @@ final class PhotoSphereViewerPlugin {
                 'title' => __('Photo Sphere Viewer', 'photo-sphere-viewer'),
             ]
         );
+
+        // Reorder categories so "Photo Sphere Viewer" appears right after "General".
+        try {
+            $reflection = new \ReflectionClass($elements_manager);
+            if (! $reflection->hasProperty('categories')) {
+                return;
+            }
+
+            $property = $reflection->getProperty('categories');
+            $property->setAccessible(true);
+
+            $categories = $property->getValue($elements_manager);
+            if (! is_array($categories) || ! isset($categories['photo-sphere-viewer']) || ! isset($categories['general'])) {
+                return;
+            }
+
+            $psv_category = $categories['photo-sphere-viewer'];
+            unset($categories['photo-sphere-viewer']);
+
+            $reordered = [];
+            foreach ($categories as $key => $value) {
+                $reordered[$key] = $value;
+                if ($key === 'general') {
+                    $reordered['photo-sphere-viewer'] = $psv_category;
+                }
+            }
+
+            $property->setValue($elements_manager, $reordered);
+        } catch (\ReflectionException $e) {
+            // Fail silently — keep default ordering.
+        }
     }
 
     /**
@@ -156,6 +191,21 @@ final class PhotoSphereViewerPlugin {
         );
 
         $vite->enqueue_assets('psv');
+    }
+
+    /**
+     * Enqueue custom widget icon styles in the Elementor editor & preview.
+     *
+     * Provides our `.psv-widget-icon` mask-image classes used by each
+     * widget's get_icon() return value.
+     */
+    public function enqueue_widget_icons_css() {
+        wp_enqueue_style(
+            'psv-widget-icons',
+            plugin_dir_url(__FILE__) . 'assets/css/widget-icons.css',
+            [],
+            PSV_VER
+        );
     }
 
     /**

@@ -19,15 +19,37 @@ class Virtual_Tour_Viewer extends Widget_Base {
     }
 
     public function get_title() {
-        return __('PSV Virtual Tour', 'photo-sphere-viewer');
+        return __('360° Virtual Tour', 'photo-sphere-viewer');
     }
 
     public function get_icon() {
-        return 'eicon-globe';
+        return 'psv-widget-icon psv-widget-icon-virtual-tour';
     }
 
     public function get_categories() {
         return ['photo-sphere-viewer'];
+    }
+
+    public function get_keywords() {
+        return [
+            'virtual tour',
+            'virtual',
+            'tour',
+            'psv',
+            'photo sphere viewer',
+            '360',
+            '360 tour',
+            'panorama tour',
+            'real estate tour',
+            'walkthrough',
+            'multi-scene',
+            'scene',
+            'hotspot',
+            'compass',
+            'gallery',
+            'museum',
+            'hotel',
+        ];
     }
 
     public function get_script_depends() {
@@ -362,6 +384,21 @@ class Virtual_Tour_Viewer extends Widget_Base {
         );
 
         $this->add_control(
+            'autorotate_autoplay',
+            [
+                'label'        => __('Autorotate Autoplay', 'photo-sphere-viewer'),
+                'type'         => Controls_Manager::SWITCHER,
+                'return_value' => 'yes',
+                'default'      => '',
+                'condition'    => [
+                    'show_navbar'     => 'yes',
+                    'show_autorotate' => 'yes',
+                ],
+                'description'  => __('When enabled, the panorama starts rotating automatically. When disabled, the autorotate button is shown but rotation must be started manually.', 'photo-sphere-viewer'),
+            ]
+        );
+
+        $this->add_control(
             'show_download',
             [
                 'label'        => __('Download', 'photo-sphere-viewer'),
@@ -535,6 +572,9 @@ class Virtual_Tour_Viewer extends Widget_Base {
         $data = array_filter([
             'container'          => sanitize_key($id),
             'navbar'             => $navbar_options,
+            'autorotateAutoplay' => ($is_pro
+                && isset($settings['show_autorotate']) && $settings['show_autorotate'] === 'yes'
+                && isset($settings['autorotate_autoplay']) && $settings['autorotate_autoplay'] === 'yes'),
             'canvasBackground'   => '#333',
             'virtualTourPlugin'  => [
                 'nodes'       => $nodes,

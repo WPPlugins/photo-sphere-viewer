@@ -24,15 +24,36 @@ class Photo_Sphere_Viewer extends Widget_Base {
     }
 
     public function get_title() {
-        return __('Photo Sphere Viewer', 'photo-sphere-viewer');
+        return __('360° Panorama Viewer', 'photo-sphere-viewer');
     }
 
     public function get_icon() {
-        return 'eicon-google-maps';
+        return 'psv-widget-icon psv-widget-icon-panorama';
     }
 
     public function get_categories() {
         return ['photo-sphere-viewer'];
+    }
+
+    public function get_keywords() {
+        return [
+            'photo sphere viewer',
+            'psv',
+            '360',
+            '360 panorama',
+            '360 image',
+            'panorama',
+            'panoramic',
+            'equirectangular',
+            'virtual',
+            'vr',
+            'immersive',
+            'real estate',
+            'dji',
+            'ricoh theta',
+            'insta360',
+            'street view',
+        ];
     }
 
     public function get_script_depends() {
@@ -270,6 +291,23 @@ class Photo_Sphere_Viewer extends Widget_Base {
                     'show_navbar' => 'yes',
                 ],
                 'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
+            ]
+        );
+
+        $this->add_control(
+            'autorotate_autoplay',
+            [
+                'label'        => __('Autorotate Autoplay', 'photo-sphere-viewer'),
+                'type'         => Controls_Manager::SWITCHER,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => '',
+                'condition'    => [
+                    'show_navbar'     => 'yes',
+                    'show_autorotate' => 'yes',
+                ],
+                'description'  => __('When enabled, the panorama starts rotating automatically. When disabled, the autorotate button is shown in the navbar but rotation must be started manually.', 'photo-sphere-viewer'),
             ]
         );
 
@@ -913,6 +951,8 @@ class Photo_Sphere_Viewer extends Widget_Base {
                         'caption'             => $caption,
                         'description'         => $this->is_pro_activated() ? $description_text : '',
                         'navbar'              => isset($settings['show_navbar']) && $settings['show_navbar'] === 'yes' ? $navbar_options : false,
+                        'autorotateAutoplay'  => (isset($settings['show_autorotate']) && $settings['show_autorotate'] === 'yes'
+                            && isset($settings['autorotate_autoplay']) && $settings['autorotate_autoplay'] === 'yes'),
                         'minFov'              => $min_fov, //1 to 179
                         'maxFov'              => $max_fov, //1 to 179
                         'defaultZoomLvl'      => $default_zoom_level,

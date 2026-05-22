@@ -1,3 +1,7 @@
+#### 2.2.2 [May 22, 2026]
+- Improved: improve plugin performance and stability
+- Fixed: various minor bug fixes and stability improvements
+
 #### 2.2.1 [May 20, 2026]
 - Fixed: High-resolution panorama detail loss by loading original images instead of scaled versions
 - Improved: stability and performance

@@ -18,15 +18,33 @@ class Video_360_Viewer extends Widget_Base {
     }
 
     public function get_title() {
-        return __('PSV 360° Video', 'photo-sphere-viewer');
+        return __('360° Video Player', 'photo-sphere-viewer');
     }
 
     public function get_icon() {
-        return 'eicon-play-o';
+        return 'psv-widget-icon psv-widget-icon-video';
     }
 
     public function get_categories() {
         return ['photo-sphere-viewer'];
+    }
+
+    public function get_keywords() {
+        return [
+            '360 video',
+            '360',
+            'video',
+            'psv',
+            'photo sphere viewer',
+            'panorama video',
+            'equirectangular video',
+            'immersive video',
+            'vr video',
+            'mp4',
+            'spherical video',
+            'player',
+            'youtube 360',
+        ];
     }
 
     public function get_script_depends() {

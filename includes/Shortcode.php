@@ -53,6 +53,7 @@ class PhotoSphereViewerShortcode {
             'latitude_range'         => 0,
             'autorotate_delay'       => '',
             'autorotate_speed'       => 10,
+            'autorotate_autoplay'    => 'no',
             'fish_eye'               => 'no',
             'mouse_wheel'            => 'yes',
             'mousewheel_ctrl_key'    => 'no',
@@ -181,6 +182,8 @@ class PhotoSphereViewerShortcode {
             'latitudeRange'       => $atts['latitude_range'],
             'autostartDelay'      => $autorotate,
             'autorotateSpeed'     => $autorotate_speed,
+            // Back-compat: if a delay was provided, treat as autoplay-on
+            'autorotateAutoplay'  => ($atts['autorotate_autoplay'] === 'yes' || $atts['autorotate_delay'] !== ''),
             'fisheye'             => ('yes' === $atts['fish_eye']) ? true : false,
             'mousewheel'          => ('yes' === $atts['mouse_wheel']) ? true : false,
             'mousewheelCtrlKey'   => ('yes' === $atts['mousewheel_ctrl_key']) ? true : false,

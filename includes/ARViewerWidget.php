@@ -28,11 +28,11 @@ class AR_3D_Viewer extends Widget_Base {
     }
 
     public function get_title() {
-        return __('AR 3D Viewer', 'photo-sphere-viewer');
+        return __('AR 3D Model Viewer', 'photo-sphere-viewer');
     }
 
     public function get_icon() {
-        return 'eicon-banner';
+        return 'psv-widget-icon psv-widget-icon-ar-model';
     }
 
     public function get_categories() {
@@ -40,7 +40,29 @@ class AR_3D_Viewer extends Widget_Base {
     }
 
     public function get_keywords() {
-        return ['ar', '3d', 'model', 'viewer', 'gltf', 'glb', 'augmented', 'reality'];
+        return [
+            'ar',
+            '3d',
+            '3d model',
+            'model',
+            'model viewer',
+            'viewer',
+            'gltf',
+            'glb',
+            'augmented reality',
+            'augmented',
+            'reality',
+            'psv',
+            'photo sphere viewer',
+            'product',
+            'product viewer',
+            'configurator',
+            'woocommerce',
+            'ecommerce',
+            'usdz',
+            'iOS ar',
+            'webxr',
+        ];
     }
 
     public function get_script_depends() {
