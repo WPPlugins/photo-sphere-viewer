@@ -14,15 +14,17 @@ if (! defined('ABSPATH')) {
 class ShortcodeManager {
 
     /**
-     * Table name for storing shortcodes
+     * Bump this when the table schema changes so maybe_create_table() reruns.
      */
+    const DB_VERSION = '1.0';
+
     private $table_name;
 
     public function __construct() {
         global $wpdb;
         $this->table_name = $wpdb->prefix . 'psv_shortcodes';
 
-        // Create table on activation
+        // Only run dbDelta when the stored version doesn't match.
         add_action('init', array($this, 'maybe_create_table'));
 
         // AJAX handlers
@@ -34,9 +36,15 @@ class ShortcodeManager {
     }
 
     /**
-     * Create database table if it doesn't exist
+     * Create (or upgrade) the custom table, but only when the stored DB
+     * version is out of date. Skips the dbDelta() call — and the underlying
+     * SHOW TABLES query — on every normal page load.
      */
     public function maybe_create_table() {
+        if (get_option('psv_db_version') === self::DB_VERSION) {
+            return;
+        }
+
         global $wpdb;
 
         $charset_collate = $wpdb->get_charset_collate();
@@ -50,11 +58,14 @@ class ShortcodeManager {
             shortcode text NOT NULL,
             created_at datetime DEFAULT CURRENT_TIMESTAMP,
             updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            PRIMARY KEY (id)
+            PRIMARY KEY (id),
+            KEY updated_at (updated_at)
         ) $charset_collate;";
 
-        require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         dbDelta($sql);
+
+        update_option('psv_db_version', self::DB_VERSION);
     }
 
     /**
@@ -118,6 +129,7 @@ class ShortcodeManager {
         global $wpdb;
 
         $id        = isset($_POST['id']) ? intval($_POST['id']) : 0;
+        $is_update = ($id > 0);
         $name      = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
         $image_id  = isset($_POST['image_id']) ? intval($_POST['image_id']) : 0;
         $image_url = isset($_POST['image_url']) ? esc_url_raw(wp_unslash($_POST['image_url'])) : '';
@@ -155,15 +167,15 @@ class ShortcodeManager {
         $settings  = wp_json_encode($raw_settings, JSON_UNESCAPED_SLASHES);
         $shortcode = isset($_POST['shortcode']) ? sanitize_text_field(wp_unslash($_POST['shortcode'])) : '';
 
-        if ($id > 0) {
+        if ($is_update) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table write
             $result = $wpdb->update(
                 $this->table_name,
                 array(
-                    'name' => $name,
-                    'image_id' => $image_id,
+                    'name'      => $name,
+                    'image_id'  => $image_id,
                     'image_url' => $image_url,
-                    'settings' => $settings,
+                    'settings'  => $settings,
                     'shortcode' => $shortcode,
                 ),
                 array('id' => $id),
@@ -175,10 +187,10 @@ class ShortcodeManager {
             $result = $wpdb->insert(
                 $this->table_name,
                 array(
-                    'name' => $name,
-                    'image_id' => $image_id,
+                    'name'      => $name,
+                    'image_id'  => $image_id,
                     'image_url' => $image_url,
-                    'settings' => $settings,
+                    'settings'  => $settings,
                     'shortcode' => $shortcode,
                 ),
                 array('%s', '%d', '%s', '%s', '%s')
@@ -192,8 +204,10 @@ class ShortcodeManager {
 
         if ($result !== false) {
             wp_send_json_success(array(
-                'id' => $id,
-                'message' => $id > 0 ? __('Shortcode updated successfully', 'photo-sphere-viewer') : __('Shortcode created successfully', 'photo-sphere-viewer')
+                'id'      => $id,
+                'message' => $is_update
+                    ? __('Shortcode updated successfully', 'photo-sphere-viewer')
+                    : __('Shortcode created successfully', 'photo-sphere-viewer'),
             ));
         } else {
             wp_send_json_error(__('Failed to save shortcode', 'photo-sphere-viewer'));

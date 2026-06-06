@@ -1,8 +1,8 @@
 === Photo Sphere Viewer – 360° Panorama, Virtual Tour, 360 Video & AR 3D Model Viewer ===
 Contributors: wpxero
 Tags: 360 panorama, virtual tour, 360 video, 3d model viewer, real estate
-Version: 2.2.2
-Stable tag: 2.2.2
+Version: 2.2.3
+Stable tag: 2.2.3
 Requires PHP: 7.0
 Requires at least: 5.0
 Tested up to: 7.0
@@ -206,11 +206,18 @@ Free users can use the [WordPress.org support forum](https://wordpress.org/suppo
 
 == Upgrade Notice ==
 
-= 2.2.2 =
-- Improved: improve plugin performance and stability
-- Fixed: various minor bug fixes and stability improvements
+= 2.2.3 =
+- Fixed: Shortcode panoramas failing on pages without jQuery
+- Improved: Asset loading, Pro detection, and Elementor widget icons
 
 == Changelog ==
+
+#### 2.2.3 [June 06, 2026]
+- Fixed: Shortcode panoramas failing on pages without jQuery
+- Improved: Asset loading and Vite dev-server detection
+- Improved: Centralized Pro add-on detection
+- Improved: Updated Elementor widget icons
+- Improved: Code cleanup across widgets and shortcode manager
 
 #### 2.2.2 [May 22, 2026]
 - Improved: improve plugin performance and stability

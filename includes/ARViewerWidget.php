@@ -16,11 +16,8 @@ use Elementor\Modules\Promotions\Controls\Promotion_Control;
  */
 class AR_3D_Viewer extends Widget_Base {
 
-    /**
-     * Check if PSV Pro plugin is activated.
-     */
-    private function is_pro_activated() {
-        return defined('PHOTO_SPHERE_VIEWER_PRO_VERSION') || class_exists('PhotoSphereViewerPro\\Plugin');
+    private function is_pro_activated(): bool {
+        return ProStatus::is_active();
     }
 
     public function get_name() {

@@ -11,11 +11,8 @@ use Elementor\Modules\Promotions\Controls\Promotion_Control;
 
 class Photo_Sphere_Viewer extends Widget_Base {
 
-    /**
-     * Check if pro plugin is activated
-     */
-    private function is_pro_activated() {
-        return defined('PHOTO_SPHERE_VIEWER_PRO_VERSION') || class_exists('PhotoSphereViewerPro\\Plugin');
+    private function is_pro_activated(): bool {
+        return ProStatus::is_active();
     }
 
 
@@ -893,16 +890,15 @@ class Photo_Sphere_Viewer extends Widget_Base {
 
     protected function render() {
         $settings = $this->get_settings_for_display();
-        $image    = $settings['image'];
-        // Pro-only feature. Free users always get Elementor's URL (the
-        // *-scaled.jpg copy when WP generated one, otherwise the original).
+        $is_pro   = $this->is_pro_activated();
+
         // Pro: SWITCHER returns 'yes' when ON (default), '' when OFF.
         //   ON  → load the un-scaled original via ImageResolver.
         //   OFF → keep Elementor's URL.
-        $use_original = $this->is_pro_activated()
+        $use_original = $is_pro
             && isset($settings['use_original_image'])
             && $settings['use_original_image'] === 'yes';
-        extract($settings);
+
         // Initialize empty navbar array and let Pro plugin handle the ordering
         $navbar_enabled = [];
 
@@ -947,37 +943,33 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 'data-settings' => [
                     wp_json_encode(array_filter([
                         'container'           => sanitize_key($id),
-                        'panorama'            => ImageResolver::resolve($image, $use_original, 'panorama'),
-                        'caption'             => $caption,
-                        'description'         => $this->is_pro_activated() ? $description_text : '',
+                        'panorama'            => ImageResolver::resolve($settings['image'], $use_original, 'panorama'),
+                        'caption'             => $settings['caption'],
+                        'description'         => $is_pro ? ($settings['description_text'] ?? '') : '',
                         'navbar'              => isset($settings['show_navbar']) && $settings['show_navbar'] === 'yes' ? $navbar_options : false,
                         'autorotateAutoplay'  => (isset($settings['show_autorotate']) && $settings['show_autorotate'] === 'yes'
                             && isset($settings['autorotate_autoplay']) && $settings['autorotate_autoplay'] === 'yes'),
-                        'minFov'              => $min_fov, //1 to 179
-                        'maxFov'              => $max_fov, //1 to 179
-                        'defaultZoomLvl'      => $default_zoom_level,
-                        'defaultYaw'          => $default_yaw . 'deg',
-                        'defaultPitch'        => $default_pitch . 'deg',
-                        'longitudeRange'      => $longitude_range,
-                        'latitudeRange'       => $latitude_range,
-                        // 'autostartDelay'     => $auto_rotate_delay,
-                        'fisheye'             => ('yes' === $fisheye) ? true : false,
-                        'mousewheel'          => ('yes' === $mousewheel) ? true : false,
-                        'mousewheelCtrlKey'   => ('yes' === $mousewheel_ctrl_key) ? true : false,
-                        'touchmoveTwoFingers' => ('yes' === $touch_move_two_fingers) ? true : false,
-                        'mousemove'           => ('yes' === $mouse_move) ? true : false,
-                        'captureCursor'       => ('yes' === $capture_cursor) ? true : false,
-                        // advanced
-                        'moveSpeed'           => $move_speed,
-                        // 'mousewheelSpeed'     => $mouse_wheel_speed,
-                        // 'zoomButtonIncrement' => $zoom_button_increment,
+                        'minFov'              => $settings['min_fov'],
+                        'maxFov'              => $settings['max_fov'],
+                        'defaultZoomLvl'      => $settings['default_zoom_level'],
+                        'defaultYaw'          => $settings['default_yaw'] . 'deg',
+                        'defaultPitch'        => $settings['default_pitch'] . 'deg',
+                        'longitudeRange'      => $settings['longitude_range'],
+                        'latitudeRange'       => $settings['latitude_range'],
+                        'fisheye'             => ('yes' === ($settings['fisheye'] ?? '')),
+                        'mousewheel'          => ('yes' === ($settings['mousewheel'] ?? '')),
+                        'mousewheelCtrlKey'   => ('yes' === ($settings['mousewheel_ctrl_key'] ?? '')),
+                        'touchmoveTwoFingers' => ('yes' === ($settings['touch_move_two_fingers'] ?? '')),
+                        'mousemove'           => ('yes' === ($settings['mouse_move'] ?? '')),
+                        'captureCursor'       => ('yes' === ($settings['capture_cursor'] ?? '')),
+                        'moveSpeed'           => $settings['move_speed'],
                         'canvasBackground'    => '#333',
                         // Premium plugins (only output config when pro is active)
-                        'compassPlugin'       => ($this->is_pro_activated() && isset($settings['enable_compass']) && $settings['enable_compass'] === 'yes') ? [
+                        'compassPlugin'       => ($is_pro && isset($settings['enable_compass']) && $settings['enable_compass'] === 'yes') ? [
                             'size' => (isset($settings['compass_size']) ? (int) $settings['compass_size'] : 120) . 'px',
                         ] : null,
-                        'gyroscopePlugin'     => ($this->is_pro_activated() && isset($settings['enable_gyroscope']) && $settings['enable_gyroscope'] === 'yes') ? true : null,
-                        'visibleRangePlugin'  => ($this->is_pro_activated() && isset($settings['enable_visible_range']) && $settings['enable_visible_range'] === 'yes') ? [
+                        'gyroscopePlugin'     => ($is_pro && isset($settings['enable_gyroscope']) && $settings['enable_gyroscope'] === 'yes') ? true : null,
+                        'visibleRangePlugin'  => ($is_pro && isset($settings['enable_visible_range']) && $settings['enable_visible_range'] === 'yes') ? [
                             'horizontalRange' => [
                                 (isset($settings['visible_range_yaw_min']) ? (int) $settings['visible_range_yaw_min'] : -180) . 'deg',
                                 (isset($settings['visible_range_yaw_max']) ? (int) $settings['visible_range_yaw_max'] : 180) . 'deg',

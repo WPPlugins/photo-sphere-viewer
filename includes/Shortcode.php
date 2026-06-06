@@ -6,8 +6,8 @@ class PhotoSphereViewerShortcode {
 
     private static $instance_count = 0;
 
-    private function is_pro_activated() {
-        return defined('PHOTO_SPHERE_VIEWER_PRO_VERSION') || class_exists('PhotoSphereViewerPro\\Plugin');
+    private function is_pro_activated(): bool {
+        return ProStatus::is_active();
     }
 
     public function __construct() {

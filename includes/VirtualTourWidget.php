@@ -10,8 +10,8 @@ use Elementor\Modules\Promotions\Controls\Promotion_Control;
 
 class Virtual_Tour_Viewer extends Widget_Base {
 
-    private function is_pro_activated() {
-        return defined('PHOTO_SPHERE_VIEWER_PRO_VERSION') || class_exists('PhotoSphereViewerPro\\Plugin');
+    private function is_pro_activated(): bool {
+        return ProStatus::is_active();
     }
 
     public function get_name() {
@@ -579,7 +579,7 @@ class Virtual_Tour_Viewer extends Widget_Base {
             'virtualTourPlugin'  => [
                 'nodes'       => $nodes,
                 'startNodeId' => $start_node_id,
-                'renderMode'  => $is_pro ? ($settings['render_mode'] ?? '3d') : '3d',
+                'renderMode'  => '3d',
             ],
             'compassPlugin' => ($is_pro && isset($settings['enable_tour_compass']) && $settings['enable_tour_compass'] === 'yes') ? [
                 'size' => '120px',

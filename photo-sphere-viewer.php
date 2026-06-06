@@ -4,7 +4,7 @@
  * Plugin Name: Photo Sphere Viewer
  * Plugin URI: https://wpxero.com/plugins/photo-sphere-viewer/
  * Description: Photo Sphere Viewer renders 360° panoramas shots with Photo Sphere, the new camera mode of Android 4.2 Jelly Bean and above. It also supports cube panoramas.
- * Version: 2.2.2
+ * Version: 2.2.3
  * Author: WPXERO
  * Author URI: https://wpxero.com/
  * Text Domain: photo-sphere-viewer
@@ -28,7 +28,7 @@ if (!defined('ABSPATH')) {
 
 
 // Some pre define value for easy use const  as ;
-define('PSV_VER', '2.2.2');
+define('PSV_VER', '2.2.3');
 define('PSV__FILE__', __FILE__);
 define('PSV_URL', plugins_url('/', PSV__FILE__));
 define('PSV_ASSETS_URL', PSV_URL . 'assets/');
@@ -58,6 +58,7 @@ final class PhotoSphereViewerPlugin {
 
     public function init() {
         // Load shared helpers early so every render path can use them.
+        require_once(dirname(__FILE__) . '/includes/ProStatus.php');
         require_once(dirname(__FILE__) . '/includes/ImageResolver.php');
 
         $this->init_admin_page();
@@ -455,7 +456,6 @@ final class PhotoSphereViewerPlugin {
         require_once(dirname(__FILE__) . '/includes/VirtualTourWidget.php');
         require_once(dirname(__FILE__) . '/includes/VideoWidget.php');
         require_once(dirname(__FILE__) . '/includes/ARViewerWidget.php');
-        require_once(dirname(__FILE__) . '/includes/WidgetSettings.php');
 
         // Register each widget only if the user hasn't disabled it in the dashboard.
         if (Includes\WidgetSettings::is_widget_enabled('photo-sphere-viewer')) {
