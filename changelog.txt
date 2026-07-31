@@ -1,3 +1,8 @@
+#### 2.2.4 [July 31, 2026]
+- Added: Proper uninstall handling — fires Freemius uninstall event for the free plugin on delete
+- Removed: "Coming Soon" Gutenberg card from the admin Integration screen
+- Improved: Updated Freemius SDK to 2.13.4
+
 #### 2.2.3 [June 06, 2026]
 - Fixed: Shortcode panoramas failing on pages without jQuery
 - Improved: Asset loading and Vite dev-server detection
