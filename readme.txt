@@ -1,11 +1,11 @@
 === Photo Sphere Viewer – 360° Panorama, Virtual Tour, 360 Video & AR 3D Model Viewer ===
 Contributors: wpxero
 Tags: 360 panorama, virtual tour, 360 video, 3d model viewer, real estate
-Version: 2.2.4
-Stable tag: 2.2.4
+Version: 2.2.5
+Stable tag: 2.2.5
 Requires PHP: 7.0
 Requires at least: 5.0
-Tested up to: 7.0
+Tested up to: 7.1
 License: GPL-3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://wpxero.com/plugins/photo-sphere-viewer/pricing/
@@ -155,6 +155,9 @@ Free users can post on the [WordPress.org support forum](https://wordpress.org/s
 - Improved: Asset loading, Pro detection, and Elementor widget icons
 
 == Changelog ==
+
+#### 2.2.5 [August 23, 2026]
+- Fixed: Shortcode Builder's Virtual Tour live preview could copy a `[psv_tour]` shortcode missing its required `scenes` attribute
 
 #### 2.2.4 [July 31, 2026]
 - Added: Proper uninstall handling — fires Freemius uninstall event for the free plugin on delete

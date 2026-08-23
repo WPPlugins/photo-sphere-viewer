@@ -1,3 +1,6 @@
+#### 2.2.5 [August 23, 2026]
+- Fixed: Shortcode Builder's Virtual Tour live preview could copy a `[psv_tour]` shortcode missing its required `scenes` attribute
+
 #### 2.2.4 [July 31, 2026]
 - Added: Proper uninstall handling — fires Freemius uninstall event for the free plugin on delete
 - Removed: "Coming Soon" Gutenberg card from the admin Integration screen
