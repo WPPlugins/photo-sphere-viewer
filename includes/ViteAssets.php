@@ -36,6 +36,13 @@ class ViteAssets {
             return (bool) PSV_DEV_MODE;
         }
 
+        // Never probe localhost on a production site. The probe costs up to a
+        // second of TTFB whenever the transient expires, and a live server has
+        // no Vite dev server to find.
+        if (! self::is_dev_environment()) {
+            return false;
+        }
+
         $cache_key = 'psv_vite_dev_server_active';
         $cached    = get_transient($cache_key);
         if ($cached !== false) {
@@ -55,6 +62,27 @@ class ViteAssets {
         set_transient($cache_key, $running ? '1' : '0', $running ? 30 : 300);
 
         return $running;
+    }
+
+    /**
+     * Is this a site where a Vite dev server could plausibly be running?
+     *
+     * Uses WordPress's own environment type, falling back to WP_DEBUG for
+     * sites that never set WP_ENVIRONMENT_TYPE.
+     */
+    private static function is_dev_environment(): bool {
+        if (function_exists('wp_get_environment_type')) {
+            $type = wp_get_environment_type();
+            if (in_array($type, ['local', 'development'], true)) {
+                return true;
+            }
+            // 'production' and 'staging' never probe.
+            if ('production' === $type || 'staging' === $type) {
+                return false;
+            }
+        }
+
+        return defined('WP_DEBUG') && WP_DEBUG;
     }
 
     public function enqueue_assets($handle_prefix = 'vite') {

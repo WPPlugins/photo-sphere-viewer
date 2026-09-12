@@ -22,6 +22,45 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
     exit;
 }
 
+/**
+ * Remove the data this plugin created.
+ *
+ * Deleting a plugin in WordPress means removing its data, so this drops the
+ * saved shortcodes along with the options. Deactivating the plugin leaves
+ * everything untouched — only an explicit delete reaches this file.
+ */
+function photo_sphere_viewer_delete_site_data() {
+    global $wpdb;
+
+    $options = array(
+        'psv_widget_settings',
+        'psv_db_version',
+        'psv_activated_time',
+        'psv_pro_activated_time',
+    );
+
+    foreach ( $options as $option ) {
+        delete_option( $option );
+    }
+
+    delete_transient( 'psv_vite_dev_server_active' );
+
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is built from the site prefix
+    $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}psv_shortcodes" );
+}
+
+if ( is_multisite() ) {
+    $photo_sphere_viewer_sites = get_sites( array( 'fields' => 'ids', 'number' => 0 ) );
+
+    foreach ( $photo_sphere_viewer_sites as $photo_sphere_viewer_site_id ) {
+        switch_to_blog( $photo_sphere_viewer_site_id );
+        photo_sphere_viewer_delete_site_data();
+        restore_current_blog();
+    }
+} else {
+    photo_sphere_viewer_delete_site_data();
+}
+
 if ( class_exists( 'Freemius' ) ) {
     // Another plugin (Pro) already booted the SDK in this request — skip.
     return;

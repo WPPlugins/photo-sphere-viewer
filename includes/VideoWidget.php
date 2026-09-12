@@ -5,7 +5,6 @@ namespace PhotoSphereViewer\Includes;
 use Elementor\Controls_Manager;
 use Elementor\Widget_Base;
 use Elementor\Group_Control_Typography;
-use Elementor\Modules\Promotions\Controls\Promotion_Control;
 
 class Video_360_Viewer extends Widget_Base {
 
@@ -171,17 +170,20 @@ class Video_360_Viewer extends Widget_Base {
             ]
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'video_autoplay',
             [
                 'label'        => __('Autoplay', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
                 'default'      => '',
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : __('Browsers may block autoplay without mute.', 'photo-sphere-viewer'),
-            ]
+                'description'  => __('Browsers may block autoplay without mute.', 'photo-sphere-viewer'),
+            ],
+            __('Autoplay on load', 'photo-sphere-viewer'),
+            __('The video starts the moment the page opens — muted, so browsers allow it.', 'photo-sphere-viewer')
         );
 
         $this->add_control(
@@ -196,18 +198,28 @@ class Video_360_Viewer extends Widget_Base {
             ]
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'video_loop',
             [
                 'label'        => __('Loop', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
                 'default'      => '',
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
-            ]
+            ],
+            __('Loop playback', 'photo-sphere-viewer'),
+            __('The clip repeats instead of ending on a frozen frame.', 'photo-sphere-viewer')
         );
+
+        if (!$this->is_pro_activated()) {
+            Upsell::cta(
+                $this,
+                'video_pro_cta',
+                __('Let a 360° clip play and repeat on its own.', 'photo-sphere-viewer')
+            );
+        }
 
         $this->end_controls_section();
 
@@ -238,11 +250,10 @@ class Video_360_Viewer extends Widget_Base {
             'show_zoom',
             [
                 'label'        => __('Zoom Controls', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'return_value' => 'yes',
-                'default'      => $this->is_pro_activated() ? 'yes' : '',
+                'default'      => 'yes',
                 'condition'    => ['show_navbar' => 'yes'],
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
             ]
         );
 
@@ -261,11 +272,10 @@ class Video_360_Viewer extends Widget_Base {
             'show_fullscreen',
             [
                 'label'        => __('Fullscreen', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'return_value' => 'yes',
-                'default'      => $this->is_pro_activated() ? 'yes' : '',
+                'default'      => 'yes',
                 'condition'    => ['show_navbar' => 'yes'],
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
             ]
         );
 
@@ -273,11 +283,10 @@ class Video_360_Viewer extends Widget_Base {
             'show_download',
             [
                 'label'        => __('Download', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'return_value' => 'yes',
                 'default'      => '',
                 'condition'    => ['show_navbar' => 'yes'],
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
             ]
         );
 
@@ -345,13 +354,15 @@ class Video_360_Viewer extends Widget_Base {
             return;
         }
 
-        // Build navbar — Pro features gated
+        // Build the navbar in display order; Tiers strips anything Pro-only.
         $navbar_enabled = ['videoPlay', 'videoTime'];
-        if ($is_pro && isset($settings['show_zoom']) && $settings['show_zoom'] === 'yes') $navbar_enabled[] = 'zoom';
-        if (isset($settings['show_caption']) && $settings['show_caption'] === 'yes') $navbar_enabled[] = 'caption';
-        if ($is_pro && isset($settings['show_download']) && $settings['show_download'] === 'yes') $navbar_enabled[] = 'download';
-        if ($is_pro && isset($settings['show_fullscreen']) && $settings['show_fullscreen'] === 'yes') $navbar_enabled[] = 'fullscreen';
+        if (!empty($settings['show_zoom']))       $navbar_enabled[] = 'zoom';
+        if (!empty($settings['show_caption']))    $navbar_enabled[] = 'caption';
+        if (!empty($settings['show_download']))   $navbar_enabled[] = 'download';
+        if (!empty($settings['show_fullscreen'])) $navbar_enabled[] = 'fullscreen';
         $navbar_enabled[] = 'videoVolume';
+
+        $navbar_enabled = Tiers::filter_navbar($navbar_enabled);
 
         $navbar_options = isset($settings['show_navbar']) && $settings['show_navbar'] === 'yes'
             ? implode(',', $navbar_enabled)
@@ -361,7 +372,7 @@ class Video_360_Viewer extends Widget_Base {
 
         $this->add_render_attribute('viewer', 'class', 'photo-sphere-viewer viewer');
 
-        $data = array_filter([
+        $data = ViewerConfig::pack([
             'container'        => sanitize_key($id),
             'caption'          => $settings['video_caption'] ?? '',
             'navbar'           => $navbar_options,

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "photo-sphere-viewer/panorama",
+  "version": "1.0.0",
+  "title": "360° Panorama",
+  "category": "media",
+  "icon": "format-image",
+  "description": "Drop an equirectangular 360° photo into a page. Visitors drag, pinch and zoom to look around.",
+  "keywords": [
+    "360",
+    "panorama",
+    "equirectangular",
+    "virtual",
+    "vr",
+    "drone"
+  ],
+  "textdomain": "photo-sphere-viewer",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": false
+    }
+  },
+  "attributes": {
+    "imageId": {
+      "type": "number",
+      "default": 0
+    },
+    "imageUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "caption": {
+      "type": "string",
+      "default": ""
+    },
+    "height": {
+      "type": "number",
+      "default": 70
+    },
+    "showNavbar": {
+      "type": "boolean",
+      "default": true
+    },
+    "showCaption": {
+      "type": "boolean",
+      "default": true
+    },
+    "showZoom": {
+      "type": "boolean",
+      "default": true
+    },
+    "showDownload": {
+      "type": "boolean",
+      "default": true
+    },
+    "showFullscreen": {
+      "type": "boolean",
+      "default": true
+    },
+    "showAutorotate": {
+      "type": "boolean",
+      "default": true
+    },
+    "autorotateAutoplay": {
+      "type": "boolean",
+      "default": false
+    },
+    "useOriginal": {
+      "type": "boolean",
+      "default": false
+    },
+    "hotspots": {
+      "type": "array",
+      "default": []
+    }
+  },
+  "editorScript": "file:./index.js"
+}

@@ -7,7 +7,8 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Manages enable/disable state for Elementor widgets registered by this plugin.
+ * Manages enable/disable state for the editor components this plugin
+ * registers — the four Elementor widgets and the block-editor block.
  *
  * - Stores user preferences in a single option: psv_widget_settings
  * - Exposes static helper is_widget_enabled() used at registration time
@@ -20,9 +21,18 @@ class WidgetSettings {
     const OPTION_KEY = 'psv_widget_settings';
 
     /**
-     * Default enabled state for every widget.
+     * Registration key for the block-editor block.
      *
-     * Keys must match Elementor widget get_name() values.
+     * Not an Elementor widget name — the block is registered separately by
+     * Includes\Block — but it shares this option so the dashboard can list
+     * every editor component in one place.
+     */
+    const BLOCK_KEY = 'psv-panorama-block';
+
+    /**
+     * Default enabled state for every component.
+     *
+     * Keys match Elementor widget get_name() values, plus BLOCK_KEY.
      */
     public static function get_defaults() {
         return [
@@ -30,6 +40,7 @@ class WidgetSettings {
             'psv-virtual-tour'    => true,
             'psv-video-360'       => true,
             'psv-ar-3d-viewer'    => true,
+            self::BLOCK_KEY       => true,
         ];
     }
 
@@ -45,24 +56,35 @@ class WidgetSettings {
                 'label'       => __('Photo Sphere Viewer', 'photo-sphere-viewer'),
                 'description' => __('Classic 360° panorama viewer for Elementor.', 'photo-sphere-viewer'),
                 'tier'        => 'free',
+                'editor'      => 'elementor',
             ],
             [
                 'key'         => 'psv-virtual-tour',
                 'label'       => __('Virtual Tour', 'photo-sphere-viewer'),
                 'description' => __('Link multiple panoramas together to create a guided walk-through.', 'photo-sphere-viewer'),
                 'tier'        => 'freemium',
+                'editor'      => 'elementor',
             ],
             [
                 'key'         => 'psv-video-360',
                 'label'       => __('360° Video', 'photo-sphere-viewer'),
                 'description' => __('Embed immersive 360° video with playback controls.', 'photo-sphere-viewer'),
                 'tier'        => 'freemium',
+                'editor'      => 'elementor',
             ],
             [
                 'key'         => 'psv-ar-3d-viewer',
                 'label'       => __('AR 3D Viewer', 'photo-sphere-viewer'),
                 'description' => __('Interactive 3D model viewer with AR support (glb / gltf).', 'photo-sphere-viewer'),
                 'tier'        => 'freemium',
+                'editor'      => 'elementor',
+            ],
+            [
+                'key'         => self::BLOCK_KEY,
+                'label'       => __('360° Panorama block', 'photo-sphere-viewer'),
+                'description' => __('Block-editor block for panoramas — photo, toolbar, height and info hotspots from the sidebar.', 'photo-sphere-viewer'),
+                'tier'        => 'freemium',
+                'editor'      => 'block',
             ],
         ];
     }
@@ -85,7 +107,8 @@ class WidgetSettings {
     }
 
     /**
-     * Is the given widget enabled? Consumed by init_widgets() at registration.
+     * Is the given component enabled? Consumed by init_widgets() and by
+     * Includes\Block at registration time.
      */
     public static function is_widget_enabled($widget_key) {
         $settings = self::get_settings();

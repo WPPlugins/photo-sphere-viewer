@@ -33,13 +33,82 @@ class Admin {
     }
 
 
+    /**
+     * Hide unrelated plugins' notices on our own screen so the dashboard stays
+     * readable — but never hide WordPress's own update and security notices,
+     * or Freemius's licence and account messages.
+     *
+     * This used to call remove_all_actions() on all three notice hooks, which
+     * also suppressed core security warnings and the licence prompts the user
+     * needs to see.
+     */
     public function disable_admin_notices() {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Simple page check, not processing form data
-        if (isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'])) === 'photo-sphere-viewer') {
-            remove_all_actions('admin_notices');
-            remove_all_actions('all_admin_notices');
-            remove_all_actions('network_admin_notices');
+        if (! isset($_GET['page']) || sanitize_text_field(wp_unslash($_GET['page'])) !== 'photo-sphere-viewer') {
+            return;
         }
+
+        foreach (['admin_notices', 'all_admin_notices', 'network_admin_notices'] as $hook) {
+            $this->remove_third_party_notices($hook);
+        }
+    }
+
+    /**
+     * Strip every callback on a notice hook except core's and ours.
+     *
+     * @param string $hook Notice hook name.
+     */
+    private function remove_third_party_notices($hook) {
+        global $wp_filter;
+
+        if (empty($wp_filter[$hook]) || ! isset($wp_filter[$hook]->callbacks)) {
+            return;
+        }
+
+        // WordPress core's own notices, by callback name.
+        $core_callbacks = [
+            'update_nag',
+            'maintenance_nag',
+            'site_admin_notice',
+            'wp_admin_headers',
+            'privacy_policy_guide_notice',
+            'wp_page_reload_on_back_button_js',
+        ];
+
+        foreach ($wp_filter[$hook]->callbacks as $priority => $callbacks) {
+            foreach ($callbacks as $id => $callback) {
+                if ($this->is_protected_notice($callback['function'], $core_callbacks)) {
+                    continue;
+                }
+
+                unset($wp_filter[$hook]->callbacks[$priority][$id]);
+            }
+        }
+    }
+
+    /**
+     * Should this notice callback survive?
+     *
+     * @param mixed $function       Callable registered on the hook.
+     * @param array $core_callbacks Names of core notice functions.
+     * @return bool
+     */
+    private function is_protected_notice($function, array $core_callbacks) {
+        if (is_string($function)) {
+            // Core functions, and Freemius's procedural helpers (fs_*).
+            return in_array($function, $core_callbacks, true) || strpos($function, 'fs_') === 0;
+        }
+
+        if (is_array($function) && isset($function[0])) {
+            $owner = is_object($function[0]) ? get_class($function[0]) : (string) $function[0];
+
+            // Freemius (Freemius, FS_Admin_Notices, …) and our own classes.
+            return strpos($owner, 'Freemius') !== false
+                || strpos($owner, 'FS_') === 0
+                || strpos($owner, 'PhotoSphereViewer') === 0;
+        }
+
+        return false;
     }
     public function photo_sphere_viewer_settings_link($links) {
         $settings_link = '<a href="' . admin_url('admin.php?page=photo-sphere-viewer') . '">Settings</a>';
@@ -60,6 +129,21 @@ class Admin {
 
         // Enqueue WordPress media uploader
         wp_enqueue_media();
+
+        // The viewer bundle, so the first-run screen can show a real,
+        // draggable panorama instead of a screenshot. ViteAssets normally only
+        // runs on the front end. Loaded only while the first-run screen can
+        // still appear — once the user has saved a shortcode of their own,
+        // this page goes back to admin assets alone.
+        $show_first_run = ! $this->user_has_shortcodes();
+
+        if ($show_first_run) {
+            require_once PSV_PATH . 'includes/ViteAssets.php';
+            $vite = new ViteAssets(rtrim(PSV_PATH, '/'), PSV_URL);
+            $vite->enqueue_assets('psv');
+            wp_enqueue_script('psv-main');
+            wp_enqueue_style('psv-style');
+        }
 
         $admin_assets = PSV_PATH . 'build/admin/index.asset.php';
         if (file_exists($admin_assets)) {
@@ -82,19 +166,73 @@ class Admin {
                 $admin_assets['version']
             );
 
-            $is_pro_active = defined('PHOTO_SPHERE_VIEWER_PRO_VERSION') || class_exists('PhotoSphereViewerPro\\Plugin');
-
             wp_localize_script('photo-sphere-viewer-admin', 'psvAdminData', array(
-                'ajaxUrl' => admin_url('admin-ajax.php'),
-                'nonce' => wp_create_nonce('psv_admin_nonce'),
-                'version' => PSV_VER,
-                'isPro' => $is_pro_active,
-                'adminUrl' => admin_url(),
-                'upgradeUrl' => 'https://wpxero.com/plugins/photo-sphere-viewer/pricing/',
+                'ajaxUrl'       => admin_url('admin-ajax.php'),
+                'nonce'         => wp_create_nonce('psv_admin_nonce'),
+                'version'       => PSV_VER,
+                'isPro'         => ProStatus::is_active(),
+                'adminUrl'      => admin_url(),
+                // In-dashboard Freemius checkout when available — see Upsell.
+                'upgradeUrl'    => Upsell::upgrade_url(),
+                'priceFrom'     => Upsell::PRICE_FROM,
+                // Generated from the same tier map the render paths use, so
+                // the comparison table cannot claim a feature is Pro while the
+                // code ships it free.
+                'features'      => Tiers::feature_matrix(),
+                'activatedTime' => (int) get_option('psv_activated_time', 0),
+                // Bundled panorama used by the first-run screen. Empty when
+                // the viewer bundle was not loaded, so the screen stays hidden.
+                'demoPanorama'  => $show_first_run ? PSV_ASSETS_URL . 'img/sphere.jpg' : '',
+                'elementorUrl'  => $this->get_elementor_new_page_url(),
             ));
         }
     }
 
+
+    /**
+     * Has the user saved any shortcode of their own yet?
+     *
+     * Used to decide whether the first-run screen — and the viewer bundle it
+     * needs — is still relevant. Cached for the request.
+     *
+     * @return bool
+     */
+    private function user_has_shortcodes() {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'psv_shortcodes';
+
+        $count = wp_cache_get('psv_shortcode_count', 'photo_sphere_viewer');
+
+        if (false === $count) {
+            // The table is created on `init`; stay quiet if that ever failed
+            // rather than filling the debug log from an asset callback.
+            $suppress = $wpdb->suppress_errors(true);
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is safe, result cached below
+            $count = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
+            $wpdb->suppress_errors($suppress);
+
+            wp_cache_set('psv_shortcode_count', $count, 'photo_sphere_viewer', MINUTE_IN_SECONDS);
+        }
+
+        return $count > 0;
+    }
+
+    /**
+     * Where "Build with Elementor" should send the user.
+     *
+     * Points at Elementor's own new-page flow when Elementor is active, and at
+     * the plugin installer when it is not, so the button is never a dead end.
+     *
+     * @return string
+     */
+    private function get_elementor_new_page_url() {
+        if (did_action('elementor/loaded') || defined('ELEMENTOR_VERSION')) {
+            return admin_url('edit.php?post_type=page');
+        }
+
+        return admin_url('plugin-install.php?s=elementor&tab=search&type=term');
+    }
 
     /**
      * Redirect to Welcome page after activation.
@@ -115,7 +253,8 @@ class Admin {
         }
 
         // Redirect to welcome page.
-        wp_safe_redirect(admin_url('admin.php?page=photo-sphere-viewer&sub_page=settings'));
+        wp_safe_redirect(admin_url('admin.php?page=photo-sphere-viewer&is_first_loading=1'));
+        exit;
     }
 
     /**

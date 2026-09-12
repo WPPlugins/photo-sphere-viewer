@@ -6,7 +6,6 @@ use Elementor\Controls_Manager;
 use Elementor\Widget_Base;
 use Elementor\Group_Control_Typography;
 use Elementor\Repeater;
-use Elementor\Modules\Promotions\Controls\Promotion_Control;
 
 class Virtual_Tour_Viewer extends Widget_Base {
 
@@ -267,61 +266,61 @@ class Virtual_Tour_Viewer extends Widget_Base {
             ]
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'use_original_image',
             [
                 'label'        => __('Use Original Image (Full Resolution)', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
-                'default'      => $this->is_pro_activated() ? 'yes' : '',
-                'description'  => !$this->is_pro_activated()
-                    ? __('Available in Pro version — loads each scene\'s un-scaled original upload for true 360° detail.', 'photo-sphere-viewer')
-                    : __('Recommended for high-resolution panoramas (e.g. DJI Matrice). Loads each scene\'s original uploaded file instead of WordPress\'s auto-scaled copy.', 'photo-sphere-viewer'),
+                'default'      => 'yes',
+                'description'  => __('Recommended for high-resolution panoramas (e.g. DJI Matrice). Loads each scene\'s original uploaded file instead of WordPress\'s auto-scaled copy.', 'photo-sphere-viewer'),
                 'separator'    => 'before',
-            ]
+            ],
+            __('Full-resolution scenes', 'photo-sphere-viewer'),
+            __('Every scene loads at the resolution you shot it, not WordPress\'s 2560px copy.', 'photo-sphere-viewer')
         );
 
-        // $this->add_control(
-        //     'render_mode',
-        //     [
-        //         'label'   => __('Link Render Mode', 'photo-sphere-viewer'),
-        //         'type'    => $this->is_pro_activated() ? Controls_Manager::SELECT : Promotion_Control::TYPE,
-        //         'default' => '3d',
-        //         'options' => [
-        //             '3d'      => __('3D Arrows', 'photo-sphere-viewer'),
-        //             'markers' => __('Markers', 'photo-sphere-viewer'),
-        //         ],
-        //         'description' => !$this->is_pro_activated() ? __('Available in Pro version — defaults to 3D', 'photo-sphere-viewer') : __('How navigation links appear in the panorama.', 'photo-sphere-viewer'),
-        //     ]
-        // );
-
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'enable_tour_gallery',
             [
                 'label'        => __('Show Scene Gallery', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
-                'default'      => $this->is_pro_activated() ? 'yes' : '',
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : __('Show a thumbnail gallery bar of all scenes.', 'photo-sphere-viewer'),
-            ]
+                'default'      => 'yes',
+                'description'  => __('Show a thumbnail gallery bar of all scenes.', 'photo-sphere-viewer'),
+            ],
+            __('Scene gallery bar', 'photo-sphere-viewer'),
+            __('Visitors jump straight to the kitchen instead of walking down the hallway.', 'photo-sphere-viewer')
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'enable_tour_compass',
             [
                 'label'        => __('Show Compass', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
                 'default'      => '',
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
-            ]
+            ],
+            __('Compass overlay', 'photo-sphere-viewer'),
+            __('Visitors always know which way they are facing inside the tour.', 'photo-sphere-viewer')
         );
+
+        if (!$this->is_pro_activated()) {
+            Upsell::cta(
+                $this,
+                'tour_pro_cta',
+                __('Make a multi-room tour easy to navigate.', 'photo-sphere-viewer')
+            );
+        }
 
         $this->add_control(
             'show_navbar',
@@ -340,11 +339,10 @@ class Virtual_Tour_Viewer extends Widget_Base {
             'show_zoom',
             [
                 'label'        => __('Zoom Controls', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'return_value' => 'yes',
-                'default'      => $this->is_pro_activated() ? 'yes' : '',
+                'default'      => 'yes',
                 'condition'    => ['show_navbar' => 'yes'],
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
             ]
         );
 
@@ -363,50 +361,52 @@ class Virtual_Tour_Viewer extends Widget_Base {
             'show_fullscreen',
             [
                 'label'        => __('Fullscreen', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'return_value' => 'yes',
-                'default'      => $this->is_pro_activated() ? 'yes' : '',
+                'default'      => 'yes',
                 'condition'    => ['show_navbar' => 'yes'],
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
             ]
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'show_autorotate',
             [
                 'label'        => __('Autorotate', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
-                'return_value' => 'yes',
-                'default'      => '',
-                'condition'    => ['show_navbar' => 'yes'],
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
-            ]
-        );
-
-        $this->add_control(
-            'autorotate_autoplay',
-            [
-                'label'        => __('Autorotate Autoplay', 'photo-sphere-viewer'),
                 'type'         => Controls_Manager::SWITCHER,
                 'return_value' => 'yes',
                 'default'      => '',
-                'condition'    => [
-                    'show_navbar'     => 'yes',
-                    'show_autorotate' => 'yes',
-                ],
-                'description'  => __('When enabled, the panorama starts rotating automatically. When disabled, the autorotate button is shown but rotation must be started manually.', 'photo-sphere-viewer'),
-            ]
+                'condition'    => ['show_navbar' => 'yes'],
+            ],
+            __('Auto-rotation', 'photo-sphere-viewer'),
+            __('Each scene turns on its own, so a visitor sees the whole room without touching anything.', 'photo-sphere-viewer')
         );
+
+        if ($this->is_pro_activated()) {
+            $this->add_control(
+                'autorotate_autoplay',
+                [
+                    'label'        => __('Autorotate Autoplay', 'photo-sphere-viewer'),
+                    'type'         => Controls_Manager::SWITCHER,
+                    'return_value' => 'yes',
+                    'default'      => '',
+                    'condition'    => [
+                        'show_navbar'     => 'yes',
+                        'show_autorotate' => 'yes',
+                    ],
+                    'description'  => __('When enabled, the panorama starts rotating automatically. When disabled, the autorotate button is shown but rotation must be started manually.', 'photo-sphere-viewer'),
+                ]
+            );
+        }
 
         $this->add_control(
             'show_download',
             [
                 'label'        => __('Download', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'return_value' => 'yes',
                 'default'      => '',
                 'condition'    => ['show_navbar' => 'yes'],
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
             ]
         );
 
@@ -460,12 +460,8 @@ class Virtual_Tour_Viewer extends Widget_Base {
     protected function render() {
         $settings = $this->get_settings_for_display();
         $is_pro   = $this->is_pro_activated();
-        // Pro-only feature. Free users always get Elementor's URL (the scaled
-        // copy when one exists). Pro: SWITCHER returns 'yes' when ON (default),
-        // '' when OFF — OFF falls back to Elementor's URL.
-        $use_original = $is_pro
-            && isset($settings['use_original_image'])
-            && $settings['use_original_image'] === 'yes';
+        // Full-resolution originals are Pro on every surface — see Tiers.
+        $use_original = Tiers::allow_original_image($settings['use_original_image'] ?? 'no');
 
         $scenes = $settings['tour_scenes'] ?? [];
         if (empty($scenes)) {
@@ -473,14 +469,16 @@ class Virtual_Tour_Viewer extends Widget_Base {
             return;
         }
 
-        // Build navbar — Pro features gated
+        // Build the navbar in display order; Tiers strips anything Pro-only.
         $navbar_enabled = [];
-        if ($is_pro && isset($settings['show_zoom']) && $settings['show_zoom'] === 'yes') $navbar_enabled[] = 'zoom';
-        if (isset($settings['show_caption']) && $settings['show_caption'] === 'yes') $navbar_enabled[] = 'caption';
-        if ($is_pro && isset($settings['show_download']) && $settings['show_download'] === 'yes') $navbar_enabled[] = 'download';
-        if ($is_pro && isset($settings['show_autorotate']) && $settings['show_autorotate'] === 'yes') $navbar_enabled[] = 'autorotate';
-        if ($is_pro && isset($settings['show_fullscreen']) && $settings['show_fullscreen'] === 'yes') $navbar_enabled[] = 'fullscreen';
-        if ($is_pro && isset($settings['enable_tour_gallery']) && $settings['enable_tour_gallery'] === 'yes') $navbar_enabled[] = 'gallery';
+        if (!empty($settings['show_zoom']))       $navbar_enabled[] = 'zoom';
+        if (!empty($settings['show_autorotate'])) $navbar_enabled[] = 'autorotate';
+        if (!empty($settings['show_caption']))    $navbar_enabled[] = 'caption';
+        if (!empty($settings['show_download']))   $navbar_enabled[] = 'download';
+        if (!empty($settings['show_fullscreen'])) $navbar_enabled[] = 'fullscreen';
+        if (!empty($settings['enable_tour_gallery'])) $navbar_enabled[] = 'gallery';
+
+        $navbar_enabled = Tiers::filter_navbar($navbar_enabled);
 
         $navbar_options = isset($settings['show_navbar']) && $settings['show_navbar'] === 'yes'
             ? implode(',', $navbar_enabled)
@@ -569,11 +567,10 @@ class Virtual_Tour_Viewer extends Widget_Base {
 
         $this->add_render_attribute('viewer', 'class', 'photo-sphere-viewer viewer');
 
-        $data = array_filter([
+        $data = ViewerConfig::pack([
             'container'          => sanitize_key($id),
             'navbar'             => $navbar_options,
-            'autorotateAutoplay' => ($is_pro
-                && isset($settings['show_autorotate']) && $settings['show_autorotate'] === 'yes'
+            'autorotateAutoplay' => (isset($settings['show_autorotate']) && $settings['show_autorotate'] === 'yes'
                 && isset($settings['autorotate_autoplay']) && $settings['autorotate_autoplay'] === 'yes'),
             'canvasBackground'   => '#333',
             'virtualTourPlugin'  => [

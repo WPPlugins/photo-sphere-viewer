@@ -6,7 +6,6 @@ use Elementor\Controls_Manager;
 use Elementor\Widget_Base;
 use Elementor\Group_Control_Typography;
 use Elementor\Repeater;
-use Elementor\Modules\Promotions\Controls\Promotion_Control;
 
 
 class Photo_Sphere_Viewer extends Widget_Base {
@@ -139,20 +138,30 @@ class Photo_Sphere_Viewer extends Widget_Base {
             ]
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'use_original_image',
             [
                 'label'        => __('Use Original Image (Full Resolution)', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
-                'default'      => $this->is_pro_activated() ? 'yes' : '',
-                'description'  => !$this->is_pro_activated()
-                    ? __('Available in Pro version — loads the un-scaled original upload for true 360° detail (DJI Matrice etc.).', 'photo-sphere-viewer')
-                    : __('Recommended for high-resolution panoramas (e.g. DJI Matrice). Loads the original uploaded file instead of WordPress\'s auto-scaled copy. Disable only if your CDN/hosting cannot serve very large images.', 'photo-sphere-viewer'),
-            ]
+                'default'      => 'yes',
+                'description'  => __('Recommended for high-resolution panoramas (e.g. DJI Matrice). Loads the original uploaded file instead of WordPress\'s auto-scaled copy. Disable only if your CDN/hosting cannot serve very large images.', 'photo-sphere-viewer'),
+            ],
+            __('Full-resolution originals', 'photo-sphere-viewer'),
+            __('A 40MP drone panorama keeps its detail instead of being downscaled to 2560px by WordPress.', 'photo-sphere-viewer')
         );
+
+        if (!$this->is_pro_activated()) {
+            Upsell::cta(
+                $this,
+                'content_pro_cta',
+                __('Show your panoramas at the resolution you shot them.', 'photo-sphere-viewer')
+            );
+        }
+
         $this->end_controls_section();
         $this->start_controls_section(
             'settings_controls',
@@ -233,96 +242,121 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 ],
             ]
         );
-        // Premium Features Section
-        $this->add_control(
-            'premium_features_heading',
-            [
-                'label' => __('Premium Features', 'photo-sphere-viewer'),
-                'type' => Controls_Manager::HEADING,
-                'separator' => 'before',
-            ]
-        );
-
-        $this->add_control(
-            'show_move',
-            [
-                'label'        => __('Show Move', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
-                'label_on'     => __('Yes', 'photo-sphere-viewer'),
-                'label_off'    => __('No', 'photo-sphere-viewer'),
-                'return_value' => 'yes',
-                'default'      => $this->is_pro_activated() ? 'yes' : '',
-                'condition'    => [
-                    'show_navbar' => 'yes',
-                ],
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
-            ]
-        );
-
         $this->add_control(
             'show_fullscreen',
             [
                 'label'        => __('Show Fullscreen', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
-                'label_on'     => __('Yes', 'photo-sphere-viewer'),
-                'label_off'    => __('No', 'photo-sphere-viewer'),
-                'return_value' => 'yes',
-                'default'      => $this->is_pro_activated() ? 'yes' : '',
-                'condition'    => [
-                    'show_navbar' => 'yes',
-                ],
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
-            ]
-        );
-
-        $this->add_control(
-            'show_autorotate',
-            [
-                'label'        => __('Show Autorotate', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
-                'label_on'     => __('Yes', 'photo-sphere-viewer'),
-                'label_off'    => __('No', 'photo-sphere-viewer'),
-                'return_value' => 'yes',
-                'default'      => $this->is_pro_activated() ? 'yes' : '',
-                'condition'    => [
-                    'show_navbar' => 'yes',
-                ],
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
-            ]
-        );
-
-        $this->add_control(
-            'autorotate_autoplay',
-            [
-                'label'        => __('Autorotate Autoplay', 'photo-sphere-viewer'),
                 'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
-                'default'      => '',
-                'condition'    => [
-                    'show_navbar'     => 'yes',
-                    'show_autorotate' => 'yes',
-                ],
-                'description'  => __('When enabled, the panorama starts rotating automatically. When disabled, the autorotate button is shown in the navbar but rotation must be started manually.', 'photo-sphere-viewer'),
-            ]
-        );
-
-        $this->add_control(
-            'show_description',
-            [
-                'label'        => __('Show Description', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
-                'label_on'     => __('Yes', 'photo-sphere-viewer'),
-                'label_off'    => __('No', 'photo-sphere-viewer'),
-                'return_value' => 'yes',
-                'default'      => $this->is_pro_activated() ? 'yes' : '',
+                'default'      => 'yes',
                 'condition'    => [
                     'show_navbar' => 'yes',
                 ],
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : '',
             ]
         );
+
+        // ── Pro navbar controls ───────────────────────────────────────────
+        $this->add_control(
+            'pro_navbar_heading',
+            [
+                'label'     => $this->is_pro_activated()
+                    ? __('Pro Controls', 'photo-sphere-viewer')
+                    : __('More in Pro', 'photo-sphere-viewer'),
+                'type'      => Controls_Manager::HEADING,
+                'separator' => 'before',
+                'condition' => [
+                    'show_navbar' => 'yes',
+                ],
+            ]
+        );
+
+        Upsell::gated_control(
+            $this,
+            'show_move',
+            [
+                'label'        => __('Show Move', 'photo-sphere-viewer'),
+                'type'         => Controls_Manager::SWITCHER,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => 'yes',
+                'condition'    => [
+                    'show_navbar' => 'yes',
+                ],
+            ],
+            __('On-screen move buttons', 'photo-sphere-viewer'),
+            __('Pan arrows in the toolbar for visitors who do not think to drag.', 'photo-sphere-viewer')
+        );
+
+        Upsell::gated_control(
+            $this,
+            'show_autorotate',
+            [
+                'label'        => __('Show Autorotate', 'photo-sphere-viewer'),
+                'type'         => Controls_Manager::SWITCHER,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => 'yes',
+                'condition'    => [
+                    'show_navbar' => 'yes',
+                ],
+            ],
+            __('Auto-rotation', 'photo-sphere-viewer'),
+            __('The panorama turns on its own, so a visitor sees the whole scene without touching anything.', 'photo-sphere-viewer')
+        );
+
+        if ($this->is_pro_activated()) {
+            $this->add_control(
+                'autorotate_autoplay',
+                [
+                    'label'        => __('Autorotate Autoplay', 'photo-sphere-viewer'),
+                    'type'         => Controls_Manager::SWITCHER,
+                    'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                    'label_off'    => __('No', 'photo-sphere-viewer'),
+                    'return_value' => 'yes',
+                    'default'      => '',
+                    'condition'    => [
+                        'show_navbar'     => 'yes',
+                        'show_autorotate' => 'yes',
+                    ],
+                    'description'  => __('When enabled, the panorama starts rotating automatically. When disabled, the autorotate button is shown in the navbar but rotation must be started manually.', 'photo-sphere-viewer'),
+                ]
+            );
+        }
+
+        Upsell::gated_control(
+            $this,
+            'show_description',
+            [
+                'label'        => __('Show Description', 'photo-sphere-viewer'),
+                'type'         => Controls_Manager::SWITCHER,
+                'label_on'     => __('Yes', 'photo-sphere-viewer'),
+                'label_off'    => __('No', 'photo-sphere-viewer'),
+                'return_value' => 'yes',
+                'default'      => 'yes',
+                'condition'    => [
+                    'show_navbar' => 'yes',
+                ],
+            ],
+            __('Description panel', 'photo-sphere-viewer'),
+            __('A rich-text panel over the viewer — tell visitors what they are looking at.', 'photo-sphere-viewer')
+        );
+
+        if (!$this->is_pro_activated()) {
+            Upsell::cta(
+                $this,
+                'navbar_pro_cta',
+                __('Add the controls that make a panorama feel finished.', 'photo-sphere-viewer'),
+                [
+                    'condition' => [
+                        'show_navbar' => 'yes',
+                    ],
+                ]
+            );
+        }
 
         $this->add_control(
             'description_text',
@@ -341,27 +375,32 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 ],
             ],
         );
-        // Premium Plugins Heading
+        // ── Pro viewer plugins ────────────────────────────────────────────
         $this->add_control(
             'premium_plugins_heading',
             [
-                'label'     => __('Premium Plugins', 'photo-sphere-viewer'),
+                'label'     => $this->is_pro_activated()
+                    ? __('Viewer Plugins', 'photo-sphere-viewer')
+                    : __('More in Pro', 'photo-sphere-viewer'),
                 'type'      => Controls_Manager::HEADING,
                 'separator' => 'before',
             ]
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'enable_compass',
             [
                 'label'        => __('Compass Overlay', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
                 'default'      => '',
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : __('Show a compass indicator on the viewer.', 'photo-sphere-viewer'),
-            ]
+                'description'  => __('Show a compass indicator on the viewer.', 'photo-sphere-viewer'),
+            ],
+            __('Compass overlay', 'photo-sphere-viewer'),
+            __('Visitors can see which way they are facing — and click the compass to turn.', 'photo-sphere-viewer')
         );
 
         $this->add_control(
@@ -379,30 +418,36 @@ class Photo_Sphere_Viewer extends Widget_Base {
             ]
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'enable_gyroscope',
             [
                 'label'        => __('Gyroscope (Mobile)', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
                 'default'      => '',
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : __('Enable device orientation control on mobile. Requires HTTPS.', 'photo-sphere-viewer'),
-            ]
+                'description'  => __('Enable device orientation control on mobile. Requires HTTPS.', 'photo-sphere-viewer'),
+            ],
+            __('Gyroscope on mobile', 'photo-sphere-viewer'),
+            __('Visitors point their phone around and the panorama follows. Needs HTTPS.', 'photo-sphere-viewer')
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'enable_visible_range',
             [
                 'label'        => __('Restrict Viewing Angle', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
                 'default'      => '',
-                'description'  => !$this->is_pro_activated() ? __('Available in Pro version', 'photo-sphere-viewer') : __('Limit horizontal and vertical viewing angles.', 'photo-sphere-viewer'),
-            ]
+                'description'  => __('Limit horizontal and vertical viewing angles.', 'photo-sphere-viewer'),
+            ],
+            __('Restricted viewing angle', 'photo-sphere-viewer'),
+            __('Keep visitors inside the good part of a partial panorama instead of the stitching seam.', 'photo-sphere-viewer')
         );
 
         $this->add_control(
@@ -460,6 +505,14 @@ class Photo_Sphere_Viewer extends Widget_Base {
                 ],
             ]
         );
+
+        if (!$this->is_pro_activated()) {
+            Upsell::cta(
+                $this,
+                'plugins_pro_cta',
+                __('Compass, gyroscope and viewing limits come with Pro.', 'photo-sphere-viewer')
+            );
+        }
 
         $this->add_control(
             'fisheye',
@@ -658,6 +711,136 @@ class Photo_Sphere_Viewer extends Widget_Base {
         /**
          * !Gallery Section
          */
+        // =====================================================================
+        // Section: Info Hotspots (Pro)
+        // =====================================================================
+        $this->start_controls_section(
+            '_hotspots_section',
+            [
+                'label' => __('Info Hotspots', 'photo-sphere-viewer'),
+                'tab'   => Controls_Manager::TAB_CONTENT,
+            ]
+        );
+
+        if ($this->is_pro_activated()) {
+            $hotspot_repeater = new Repeater();
+
+            $hotspot_repeater->add_control(
+                'hotspot_title',
+                [
+                    'label'       => __('Title', 'photo-sphere-viewer'),
+                    'type'        => Controls_Manager::TEXT,
+                    'default'     => __('Hotspot', 'photo-sphere-viewer'),
+                    'label_block' => true,
+                    'description' => __('Shown on hover.', 'photo-sphere-viewer'),
+                ]
+            );
+
+            $hotspot_repeater->add_control(
+                'hotspot_text',
+                [
+                    'label'       => __('Text', 'photo-sphere-viewer'),
+                    'type'        => Controls_Manager::TEXTAREA,
+                    'rows'        => 4,
+                    'default'     => '',
+                    'description' => __('Shown in the panel when the hotspot is clicked.', 'photo-sphere-viewer'),
+                ]
+            );
+
+            $hotspot_repeater->add_control(
+                'hotspot_image',
+                [
+                    'label'   => __('Image', 'photo-sphere-viewer'),
+                    'type'    => Controls_Manager::MEDIA,
+                    'default' => ['url' => ''],
+                ]
+            );
+
+            $hotspot_repeater->add_control(
+                'hotspot_link',
+                [
+                    'label'       => __('Link', 'photo-sphere-viewer'),
+                    'type'        => Controls_Manager::URL,
+                    'options'     => false,
+                    'placeholder' => 'https://',
+                ]
+            );
+
+            $hotspot_repeater->add_control(
+                'hotspot_link_text',
+                [
+                    'label'     => __('Link Text', 'photo-sphere-viewer'),
+                    'type'      => Controls_Manager::TEXT,
+                    'default'   => __('Learn more', 'photo-sphere-viewer'),
+                    'condition' => ['hotspot_link[url]!' => ''],
+                ]
+            );
+
+            $hotspot_repeater->add_control(
+                'hotspot_yaw',
+                [
+                    'label'       => __('Yaw (°)', 'photo-sphere-viewer'),
+                    'type'        => Controls_Manager::NUMBER,
+                    'min'         => -180,
+                    'max'         => 180,
+                    'default'     => 0,
+                    'description' => __('Horizontal position. 0 is where the panorama opens.', 'photo-sphere-viewer'),
+                ]
+            );
+
+            $hotspot_repeater->add_control(
+                'hotspot_pitch',
+                [
+                    'label'       => __('Pitch (°)', 'photo-sphere-viewer'),
+                    'type'        => Controls_Manager::NUMBER,
+                    'min'         => -90,
+                    'max'         => 90,
+                    'default'     => 0,
+                    'description' => __('Vertical position. Negative looks down.', 'photo-sphere-viewer'),
+                ]
+            );
+
+            $hotspot_repeater->add_control(
+                'hotspot_style',
+                [
+                    'label'   => __('Marker', 'photo-sphere-viewer'),
+                    'type'    => Controls_Manager::SELECT,
+                    'default' => 'light',
+                    'options' => [
+                        'light' => __('Light', 'photo-sphere-viewer'),
+                        'dark'  => __('Dark', 'photo-sphere-viewer'),
+                    ],
+                ]
+            );
+
+            $this->add_control(
+                'hotspots',
+                [
+                    'label'       => __('Hotspots', 'photo-sphere-viewer'),
+                    'type'        => Controls_Manager::REPEATER,
+                    'fields'      => $hotspot_repeater->get_controls(),
+                    'default'     => [],
+                    'title_field' => '{{{ hotspot_title }}}',
+                    'description' => __('Points on the panorama a visitor can click for more information.', 'photo-sphere-viewer'),
+                ]
+            );
+        } else {
+            Upsell::lock_row(
+                $this,
+                'hotspots_locked',
+                __('Info hotspots', 'photo-sphere-viewer'),
+                __('Clickable points on the panorama — a title on hover, then a panel with a photo, text and a link. The feature property and venue tours are built on.', 'photo-sphere-viewer')
+            );
+
+            Upsell::cta(
+                $this,
+                'hotspots_pro_cta',
+                __('Tell visitors what they are looking at, and where to click next.', 'photo-sphere-viewer')
+            );
+        }
+
+        $this->end_controls_section();
+
         $this->start_controls_section(
             '_gallery_section',
             [
@@ -666,19 +849,30 @@ class Photo_Sphere_Viewer extends Widget_Base {
             ]
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'enable_gallery',
             [
                 'label'        => __('Enable Gallery', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
                 'default'      => '',
-                'description'  => $this->is_pro_activated() ?   __('Adds a gallery bar at the bottom to switch between multiple panoramas.', 'photo-sphere-viewer') : __('Adds a gallery bar at the bottom to switch between multiple panoramas.', 'photo-sphere-viewer'),
+                'description'  => __('Adds a gallery bar at the bottom to switch between multiple panoramas.', 'photo-sphere-viewer'),
                 'render_type'  => 'template',
-            ]
+            ],
+            __('Panorama gallery bar', 'photo-sphere-viewer'),
+            __('Put several panoramas in one viewer and let visitors switch between them from a thumbnail strip.', 'photo-sphere-viewer')
         );
+
+        if (!$this->is_pro_activated()) {
+            Upsell::cta(
+                $this,
+                'gallery_pro_cta',
+                __('One viewer, every panorama from the shoot.', 'photo-sphere-viewer')
+            );
+        }
 
         $gallery_repeater = new Repeater();
 
@@ -892,34 +1086,45 @@ class Photo_Sphere_Viewer extends Widget_Base {
         $settings = $this->get_settings_for_display();
         $is_pro   = $this->is_pro_activated();
 
-        // Pro: SWITCHER returns 'yes' when ON (default), '' when OFF.
-        //   ON  → load the un-scaled original via ImageResolver.
-        //   OFF → keep Elementor's URL.
-        $use_original = $is_pro
-            && isset($settings['use_original_image'])
-            && $settings['use_original_image'] === 'yes';
+        // Full-resolution originals are Pro on every surface — see Tiers.
+        $use_original = Tiers::allow_original_image($settings['use_original_image'] ?? 'no');
 
-        // Initialize empty navbar array and let Pro plugin handle the ordering
+        // Build the navbar in display order. Pro-only items are stripped by
+        // Tiers::filter_navbar() below, so this list can be built unconditionally.
         $navbar_enabled = [];
-
-        // Allow Pro plugin to add all navbar features in correct order
-        $navbar_enabled = apply_filters('photo_sphere_viewer_navbar_features', $navbar_enabled, $settings, $this);
-
-        // Fallback: if no features were added (Pro plugin not active), add basic features
-        if (empty($navbar_enabled)) {
-            if (isset($settings['show_zoom']) && $settings['show_zoom']) $navbar_enabled[] = 'zoom';
-            if (isset($settings['show_caption']) && $settings['show_caption']) $navbar_enabled[] = 'caption';
-            if (isset($settings['show_download']) && $settings['show_download']) $navbar_enabled[] = 'download';
-        }
-
-        // Add 'gallery' to navbar when gallery is enabled
+        if (!empty($settings['show_zoom']))        $navbar_enabled[] = 'zoom';
+        if (!empty($settings['show_move']))        $navbar_enabled[] = 'move';
+        if (!empty($settings['show_autorotate']))  $navbar_enabled[] = 'autorotate';
+        if (!empty($settings['show_caption']))     $navbar_enabled[] = 'caption';
+        if (!empty($settings['show_download']))    $navbar_enabled[] = 'download';
+        if (!empty($settings['show_description'])) $navbar_enabled[] = 'description';
+        if (!empty($settings['show_fullscreen']))  $navbar_enabled[] = 'fullscreen';
         if (isset($settings['enable_gallery']) && $settings['enable_gallery'] === 'yes') {
             $navbar_enabled[] = 'gallery';
         }
 
-        $navbar_options = implode(',', $navbar_enabled);
+        /**
+         * Let the Pro add-on reorder or extend the navbar.
+         *
+         * Passing the already-built list (rather than an empty array) means a
+         * Pro user who switches every premium toggle off no longer falls
+         * through to the free defaults.
+         *
+         * @param array  $navbar_enabled Navbar item slugs in display order.
+         * @param array  $settings       Widget settings.
+         * @param object $widget         Widget instance.
+         */
+        $navbar_enabled = apply_filters('photo_sphere_viewer_navbar_features', $navbar_enabled, $settings, $this);
+
+        $navbar_options = implode(',', Tiers::filter_navbar((array) $navbar_enabled));
         $this->add_render_attribute('viewer', 'class', 'photo-sphere-viewer viewer');
         $id = wp_unique_id('psv-container-');
+
+        // Info hotspots (Pro) — Hotspots::build() returns null when not licensed.
+        $hotspots_plugin = Hotspots::build(
+            Hotspots::from_repeater($settings['hotspots'] ?? []),
+            'hotspot'
+        );
 
         // Build gallery items array for JS
         $gallery_items = [];
@@ -941,7 +1146,7 @@ class Photo_Sphere_Viewer extends Widget_Base {
         $this->add_render_attribute([
             'viewer' => [
                 'data-settings' => [
-                    wp_json_encode(array_filter([
+                    wp_json_encode(ViewerConfig::pack([
                         'container'           => sanitize_key($id),
                         'panorama'            => ImageResolver::resolve($settings['image'], $use_original, 'panorama'),
                         'caption'             => $settings['caption'],
@@ -954,8 +1159,9 @@ class Photo_Sphere_Viewer extends Widget_Base {
                         'defaultZoomLvl'      => $settings['default_zoom_level'],
                         'defaultYaw'          => $settings['default_yaw'] . 'deg',
                         'defaultPitch'        => $settings['default_pitch'] . 'deg',
-                        'longitudeRange'      => $settings['longitude_range'],
-                        'latitudeRange'       => $settings['latitude_range'],
+                        // 0 means "no limit" — send nothing rather than a zero range.
+                        'longitudeRange'      => !empty($settings['longitude_range']) ? $settings['longitude_range'] : null,
+                        'latitudeRange'       => !empty($settings['latitude_range']) ? $settings['latitude_range'] : null,
                         'fisheye'             => ('yes' === ($settings['fisheye'] ?? '')),
                         'mousewheel'          => ('yes' === ($settings['mousewheel'] ?? '')),
                         'mousewheelCtrlKey'   => ('yes' === ($settings['mousewheel_ctrl_key'] ?? '')),
@@ -979,6 +1185,7 @@ class Photo_Sphere_Viewer extends Widget_Base {
                                 (isset($settings['visible_range_pitch_max']) ? (int) $settings['visible_range_pitch_max'] : 90) . 'deg',
                             ],
                         ] : null,
+                        'hotspotsPlugin'      => $hotspots_plugin,
                         // Gallery plugin config
                         'galleryPlugin'       => !empty($gallery_items) ? [
                             'items'            => $gallery_items,

@@ -1,3 +1,38 @@
+#### 2.3.0 [September 11, 2026]
+
+**Added**
+- 360° Panorama block for the block editor — pick a photo, then set the caption, height, toolbar and info hotspots from the sidebar
+- Block Editor card on the Integration screen, with its own guide and on/off switch. Each integration screen now lists only its own components
+- Info hotspots (Pro) — clickable points on a panorama showing a label on hover and a panel with a photo, text and a link. Available in the block, the Elementor widget, the shortcode builder and as `[psv hotspots='…']`
+- First-run screen with a live, draggable demo panorama. It disappears once you save your first shortcode
+- Locked Pro controls now name the feature, say what it does for your visitors, and link to the plans with the price shown
+
+**Changed**
+- Fullscreen is free on every viewer, and zoom, caption and download are free in virtual tours and 360° video — these are basic viewer navigation
+- Auto-rotation is a Pro feature on every surface: the Elementor widgets, the block and the shortcodes
+- The `[psv]` shortcode honours the same Free/Pro boundary as the widgets. Move, the description panel, the gallery and full-resolution `use_original` are Pro there too
+- Upgrade links open Freemius checkout inside the dashboard when that page is available on your site, and the plans page otherwise
+- Promotional messaging is held back for the first week after activation
+- The plugin's own admin screen no longer hides WordPress update and security notices, or licence messages — only unrelated plugins' notices are tidied away
+- Deleting the plugin now removes its own data: saved shortcodes, options and transients, across every site on a network. Deactivating still leaves everything in place
+
+**Fixed**
+- The Pro upgrade panel did not appear at all in the Elementor editor on sites running Elementor Pro, because it relied on a control type Elementor only registers when Pro is absent
+- `[psv_video]` produced an empty viewer — the shortcode path never attached the 360° video adapter
+- Pro video autoplay and loop had no effect; both were resolved server-side and then discarded before reaching the player
+- Turning off "MouseWheel" or "Mouse Move" did nothing — disabled options were stripped out before reaching the viewer
+- The Free/Pro comparison table listed features incorrectly in both directions; it is now generated from the same tier map the viewers use
+- A Pro user who switched every premium navbar toggle off had the free defaults silently restored
+- The welcome screen after activation never actually opened
+- Enabling a panorama gallery alongside Pro could drop the gallery button from the toolbar
+
+**Security**
+- Added capability checks to the shortcode-manager AJAX endpoints, which previously verified only the nonce
+
+**Developer**
+- The Vite dev-server probe no longer runs on production or staging sites, where it could add up to a second to page load whenever its cache expired
+- Disclosed the Google-hosted `model-viewer` script used by the AR viewer, and removed references to a Gutenberg block that did not exist
+
 #### 2.2.5 [August 23, 2026]
 - Fixed: Shortcode Builder's Virtual Tour live preview could copy a `[psv_tour]` shortcode missing its required `scenes` attribute
 

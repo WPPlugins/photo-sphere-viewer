@@ -27,7 +27,9 @@ class PhotoSphereViewerShortcode {
      *                 gallery_arrows, gallery_thumb_width, gallery_thumb_height
      *
      * Premium attrs:  compass, compass_size, gyroscope,
-     *                 visible_range_yaw, visible_range_pitch
+     *                 visible_range_yaw, visible_range_pitch,
+     *                 hotspots (JSON array of
+     *                   {title, text, image, link, link_text, yaw, pitch, style})
      */
     public function render_shortcode($atts, $content = null) {
         wp_enqueue_script('psv-main');
@@ -64,6 +66,9 @@ class PhotoSphereViewerShortcode {
             'mouse_wheel_speed'      => 1,
             'zoom_button_increment'  => 2,
             'canvas_background'      => '#333',
+            // Description panel (Pro) — shown by the `description` navbar
+            // button, which Tiers::filter_navbar() gates.
+            'description_text'       => '',
             // Gallery
             'gallery'                => '',
             'gallery_visible'        => 'yes',
@@ -71,6 +76,8 @@ class PhotoSphereViewerShortcode {
             'gallery_arrows'         => 'no',
             'gallery_thumb_width'    => 200,
             'gallery_thumb_height'   => 100,
+            // Info hotspots (Pro) — JSON array, see Hotspots::from_json()
+            'hotspots'               => '',
             // Premium plugins
             'compass'                => 'no',
             'compass_size'           => 120,
@@ -83,7 +90,7 @@ class PhotoSphereViewerShortcode {
 
         $atts = shortcode_atts($default, $atts, 'photo_sphere_viewer');
 
-        $use_original = ($atts['use_original'] !== 'no');
+        $use_original = Tiers::allow_original_image($atts['use_original']);
 
         // Backward compat
         if ($atts['default_longitude'] !== null && $atts['default_yaw'] == 0) {
@@ -94,13 +101,13 @@ class PhotoSphereViewerShortcode {
         }
 
         $id             = wp_unique_id('xero-psv-container-');
-        $navbar_options = array_map('trim', explode(',', $atts['navbar']));
+        $navbar_options = Tiers::filter_navbar(array_map('trim', explode(',', $atts['navbar'])));
         $autorotate     = ($atts['autorotate_delay'] !== '') ? $atts['autorotate_delay'] : false;
         $autorotate_speed = ($atts['autorotate_speed'] !== '') ? (float) ($atts['autorotate_speed'] / 100) : 0.2;
 
         // ── Gallery plugin ──
         $gallery_plugin = null;
-        if (!empty($atts['gallery'])) {
+        if (!empty($atts['gallery']) && $this->is_pro_activated()) {
             $gallery_items_raw = json_decode(wp_unslash($atts['gallery']), true);
             if (is_array($gallery_items_raw) && count($gallery_items_raw)) {
                 $gallery_items = [];
@@ -129,6 +136,9 @@ class PhotoSphereViewerShortcode {
                 }
             }
         }
+
+        // ── Info hotspots (Pro) ──
+        $hotspots_plugin = Hotspots::build(Hotspots::from_json($atts['hotspots']), 'hotspot');
 
         // ── Premium plugins (only when pro is active) ──
         $compass_plugin = null;
@@ -164,7 +174,7 @@ class PhotoSphereViewerShortcode {
             }
         }
 
-        $data = array_filter([
+        $data = ViewerConfig::pack([
             'container'           => $id,
             'panorama'            => ImageResolver::resolve_url($atts['image'], $use_original, 'panorama'),
             'caption'             => [$atts['caption']],
@@ -178,9 +188,10 @@ class PhotoSphereViewerShortcode {
             'defaultZoomLvl'      => $atts['default_zoom_lavel'],
             'defaultYaw'          => $atts['default_yaw'] . 'deg',
             'defaultPitch'        => $atts['default_pitch'] . 'deg',
-            'longitudeRange'      => $atts['longitude_range'],
-            'latitudeRange'       => $atts['latitude_range'],
-            'autostartDelay'      => $autorotate,
+            // 0 means "no limit" — send nothing rather than a zero range.
+            'longitudeRange'      => !empty($atts['longitude_range']) ? $atts['longitude_range'] : null,
+            'latitudeRange'       => !empty($atts['latitude_range']) ? $atts['latitude_range'] : null,
+            'autostartDelay'      => $autorotate !== false ? $autorotate : null,
             'autorotateSpeed'     => $autorotate_speed,
             // Back-compat: if a delay was provided, treat as autoplay-on
             'autorotateAutoplay'  => ($atts['autorotate_autoplay'] === 'yes' || $atts['autorotate_delay'] !== ''),
@@ -193,7 +204,9 @@ class PhotoSphereViewerShortcode {
             'moveSpeed'           => $atts['move_speed'],
             'mousewheelSpeed'     => $atts['mouse_wheel_speed'],
             'canvasBackground'    => $atts['canvas_background'],
+            'description'         => $this->is_pro_activated() ? $atts['description_text'] : '',
             // Plugins
+            'hotspotsPlugin'      => $hotspots_plugin,
             'galleryPlugin'       => $gallery_plugin,
             'compassPlugin'       => $compass_plugin,
             'gyroscopePlugin'     => $gyroscope_plugin,
@@ -251,7 +264,7 @@ class PhotoSphereViewerShortcode {
 
         $atts = shortcode_atts($default, $atts, 'psv_tour');
 
-        $use_original = ($atts['use_original'] !== 'no');
+        $use_original = Tiers::allow_original_image($atts['use_original']);
 
         if (empty($atts['scenes'])) {
             return '<p style="color:#999;text-align:center;">' . esc_html__('Please provide a scenes attribute for [psv_tour].', 'photo-sphere-viewer') . '</p>';
@@ -326,14 +339,7 @@ class PhotoSphereViewerShortcode {
         $id = wp_unique_id('xero-psv-tour-');
 
         // Filter navbar items — Pro features gated
-        $pro_navbar_items = ['zoom', 'fullscreen', 'gallery', 'download', 'autorotate'];
-        $navbar_options = array_map('trim', explode(',', $atts['navbar']));
-        if (!$is_pro) {
-            $navbar_options = array_filter($navbar_options, function ($item) use ($pro_navbar_items) {
-                return !in_array($item, $pro_navbar_items, true);
-            });
-            $navbar_options = array_values($navbar_options);
-        }
+        $navbar_options = Tiers::filter_navbar(array_map('trim', explode(',', $atts['navbar'])));
 
         // Gallery items (Pro only)
         $gallery_plugin = null;
@@ -364,7 +370,7 @@ class PhotoSphereViewerShortcode {
 
         $start_node_id = 'scene-' . max(1, (int) $atts['start_scene']);
 
-        $data = array_filter([
+        $data = ViewerConfig::pack([
             'container'         => $id,
             'navbar'            => $navbar_options,
             'canvasBackground'  => '#333',
@@ -434,16 +440,9 @@ class PhotoSphereViewerShortcode {
         $id = wp_unique_id('xero-psv-video-');
 
         // Filter navbar items — Pro features gated
-        $pro_navbar_items = ['zoom', 'fullscreen', 'download'];
-        $navbar_options = array_map('trim', explode(',', $atts['navbar']));
-        if (!$is_pro) {
-            $navbar_options = array_filter($navbar_options, function ($item) use ($pro_navbar_items) {
-                return !in_array($item, $pro_navbar_items, true);
-            });
-            $navbar_options = array_values($navbar_options);
-        }
+        $navbar_options = Tiers::filter_navbar(array_map('trim', explode(',', $atts['navbar'])));
 
-        $data = array_filter([
+        $data = ViewerConfig::pack([
             'container'        => $id,
             'caption'          => $atts['caption'],
             'navbar'           => $navbar_options,

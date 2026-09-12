@@ -69,13 +69,27 @@ class ShortcodeManager {
     }
 
     /**
+     * Shared guard for every AJAX endpoint in this class.
+     *
+     * The nonce alone is not an authorisation check — it proves the request
+     * came from a page we rendered, not that the sender is allowed to read or
+     * write shortcodes. Both are required.
+     */
+    private static function authorize() {
+        if (! isset($_POST['nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'psv_admin_nonce')) {
+            wp_send_json_error(__('Security check failed', 'photo-sphere-viewer'), 403);
+        }
+
+        if (! current_user_can('manage_options')) {
+            wp_send_json_error(__('Insufficient permissions', 'photo-sphere-viewer'), 403);
+        }
+    }
+
+    /**
      * Get all shortcodes via AJAX
      */
     public function get_shortcodes() {
-        // Verify nonce
-        if (! isset($_POST['nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'psv_admin_nonce')) {
-            wp_die('Security check failed');
-        }
+        self::authorize();
 
         global $wpdb;
 
@@ -121,10 +135,7 @@ class ShortcodeManager {
      * Save shortcode via AJAX
      */
     public function save_shortcode() {
-        // Verify nonce
-        if (! isset($_POST['nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'psv_admin_nonce')) {
-            wp_die('Security check failed');
-        }
+        self::authorize();
 
         global $wpdb;
 
@@ -200,6 +211,7 @@ class ShortcodeManager {
 
         // Invalidate cache after save
         wp_cache_delete('psv_all_shortcodes', 'photo_sphere_viewer');
+        wp_cache_delete('psv_shortcode_count', 'photo_sphere_viewer');
         wp_cache_delete('psv_shortcode_' . $id, 'photo_sphere_viewer');
 
         if ($result !== false) {
@@ -218,10 +230,7 @@ class ShortcodeManager {
      * Delete shortcode via AJAX
      */
     public function delete_shortcode() {
-        // Verify nonce
-        if (! isset($_POST['nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'psv_admin_nonce')) {
-            wp_die('Security check failed');
-        }
+        self::authorize();
 
         global $wpdb;
 
@@ -236,6 +245,7 @@ class ShortcodeManager {
 
         // Invalidate cache after delete
         wp_cache_delete('psv_all_shortcodes', 'photo_sphere_viewer');
+        wp_cache_delete('psv_shortcode_count', 'photo_sphere_viewer');
         wp_cache_delete('psv_shortcode_' . $id, 'photo_sphere_viewer');
 
         if ($result !== false) {
@@ -249,10 +259,7 @@ class ShortcodeManager {
      * Get media library images via AJAX
      */
     public function get_media_images() {
-        // Verify nonce
-        if (! isset($_POST['nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'psv_admin_nonce')) {
-            wp_die('Security check failed');
-        }
+        self::authorize();
 
         $args = array(
             'post_type' => 'attachment',

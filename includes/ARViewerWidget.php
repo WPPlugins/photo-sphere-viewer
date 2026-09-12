@@ -5,7 +5,6 @@ namespace PhotoSphereViewer\Includes;
 use Elementor\Controls_Manager;
 use Elementor\Widget_Base;
 use Elementor\Group_Control_Typography;
-use Elementor\Modules\Promotions\Controls\Promotion_Control;
 
 /**
  * AR 3D Viewer Elementor Widget
@@ -276,56 +275,69 @@ class AR_3D_Viewer extends Widget_Base {
         $this->add_control(
             'ar_pro_camera_heading',
             [
-                'label'     => __('Pro Features', 'photo-sphere-viewer'),
+                'label'     => $this->is_pro_activated()
+                    ? __('Model Behaviour', 'photo-sphere-viewer')
+                    : __('More in Pro', 'photo-sphere-viewer'),
                 'type'      => Controls_Manager::HEADING,
                 'separator' => 'before',
             ]
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'ar_camera_orbit',
             [
                 'label'       => __('Camera Orbit', 'photo-sphere-viewer'),
-                'type'        => $this->is_pro_activated() ? Controls_Manager::TEXT : Promotion_Control::TYPE,
-                'default'     => $this->is_pro_activated() ? '45deg 55deg 4m' : '',
-                'description' => !$this->is_pro_activated()
-                    ? __('Available in Pro version', 'photo-sphere-viewer')
-                    : __('Initial camera angle. e.g. 45deg 55deg 4m', 'photo-sphere-viewer'),
+                'type'        => Controls_Manager::TEXT,
+                'default'     => '45deg 55deg 4m',
+                'description' => __('Initial camera angle. e.g. 45deg 55deg 4m', 'photo-sphere-viewer'),
                 'render_type' => 'template',
-            ]
+            ],
+            __('Custom camera orbit', 'photo-sphere-viewer'),
+            __('Open every model on the angle that sells it, instead of straight on.', 'photo-sphere-viewer')
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'ar_disable_zoom',
             [
                 'label'        => __('Disable Zoom', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
                 'default'      => '',
-                'description'  => !$this->is_pro_activated()
-                    ? __('Available in Pro version', 'photo-sphere-viewer')
-                    : __('Prevent users from zooming in or out.', 'photo-sphere-viewer'),
+                'description'  => __('Prevent users from zooming in or out.', 'photo-sphere-viewer'),
                 'render_type'  => 'template',
-            ]
+            ],
+            __('Lock the zoom gesture', 'photo-sphere-viewer'),
+            __('Keep a product showcase on the framing you chose.', 'photo-sphere-viewer')
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'ar_disable_tap',
             [
                 'label'        => __('Disable Tap to Rotate', 'photo-sphere-viewer'),
-                'type'         => $this->is_pro_activated() ? Controls_Manager::SWITCHER : Promotion_Control::TYPE,
+                'type'         => Controls_Manager::SWITCHER,
                 'label_on'     => __('Yes', 'photo-sphere-viewer'),
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
                 'default'      => '',
-                'description'  => !$this->is_pro_activated()
-                    ? __('Available in Pro version', 'photo-sphere-viewer')
-                    : __('Prevent tap-to-rotate gesture on touch devices.', 'photo-sphere-viewer'),
+                'description'  => __('Prevent tap-to-rotate gesture on touch devices.', 'photo-sphere-viewer'),
                 'render_type'  => 'template',
-            ]
+            ],
+            __('Lock tap-to-rotate', 'photo-sphere-viewer'),
+            __('Stops a stray thumb spinning the model while someone scrolls the page.', 'photo-sphere-viewer')
         );
+
+        if (!$this->is_pro_activated()) {
+            Upsell::cta(
+                $this,
+                'ar_behaviour_pro_cta',
+                __('Control exactly how visitors handle your 3D model.', 'photo-sphere-viewer')
+            );
+        }
 
         $this->end_controls_section();
 
@@ -340,15 +352,16 @@ class AR_3D_Viewer extends Widget_Base {
             ]
         );
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'ar_env_source_type',
             [
                 'label'       => __('Environment Image Source', 'photo-sphere-viewer'),
-                'type'        => $this->is_pro_activated() ? Controls_Manager::CHOOSE : Promotion_Control::TYPE,
+                'type'        => Controls_Manager::CHOOSE,
                 'toggle'      => false,
                 'default'     => 'remote',
                 'render_type' => 'template',
-                'options'     => $this->is_pro_activated() ? [
+                'options'     => [
                     'remote' => [
                         'title' => __('Remote URL', 'photo-sphere-viewer'),
                         'icon'  => 'eicon-link',
@@ -357,11 +370,11 @@ class AR_3D_Viewer extends Widget_Base {
                         'title' => __('Media Library', 'photo-sphere-viewer'),
                         'icon'  => 'eicon-image-rollover',
                     ],
-                ] : [],
-                'description' => !$this->is_pro_activated()
-                    ? __('Available in Pro version', 'photo-sphere-viewer')
-                    : __('HDR image for lighting and reflections.', 'photo-sphere-viewer'),
-            ]
+                ],
+                'description' => __('HDR image for lighting and reflections.', 'photo-sphere-viewer'),
+            ],
+            __('HDR environment lighting', 'photo-sphere-viewer'),
+            __('Products look lit and reflective instead of flat and grey.', 'photo-sphere-viewer')
         );
 
         if ($this->is_pro_activated()) {
@@ -390,15 +403,16 @@ class AR_3D_Viewer extends Widget_Base {
             );
         }
 
-        $this->add_control(
+        Upsell::gated_control(
+            $this,
             'ar_skybox_source_type',
             [
                 'label'       => __('Skybox Image Source', 'photo-sphere-viewer'),
-                'type'        => $this->is_pro_activated() ? Controls_Manager::CHOOSE : Promotion_Control::TYPE,
+                'type'        => Controls_Manager::CHOOSE,
                 'toggle'      => false,
                 'default'     => 'remote',
                 'render_type' => 'template',
-                'options'     => $this->is_pro_activated() ? [
+                'options'     => [
                     'remote' => [
                         'title' => __('Remote URL', 'photo-sphere-viewer'),
                         'icon'  => 'eicon-link',
@@ -407,12 +421,12 @@ class AR_3D_Viewer extends Widget_Base {
                         'title' => __('Media Library', 'photo-sphere-viewer'),
                         'icon'  => 'eicon-image-rollover',
                     ],
-                ] : [],
+                ],
                 'separator'   => 'before',
-                'description' => !$this->is_pro_activated()
-                    ? __('Available in Pro version', 'photo-sphere-viewer')
-                    : __('Background skybox image for the scene.', 'photo-sphere-viewer'),
-            ]
+                'description' => __('Background skybox image for the scene.', 'photo-sphere-viewer'),
+            ],
+            __('Skybox background', 'photo-sphere-viewer'),
+            __('Drop the model into a real scene instead of an empty backdrop.', 'photo-sphere-viewer')
         );
 
         if ($this->is_pro_activated()) {
@@ -436,6 +450,14 @@ class AR_3D_Viewer extends Widget_Base {
                     'options'     => false,
                     'condition'   => ['ar_skybox_source_type' => 'self'],
                 ]
+            );
+        }
+
+        if (!$this->is_pro_activated()) {
+            Upsell::cta(
+                $this,
+                'ar_environment_pro_cta',
+                __('Light your 3D models like a product photo.', 'photo-sphere-viewer')
             );
         }
 
