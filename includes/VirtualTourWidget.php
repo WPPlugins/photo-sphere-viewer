@@ -368,8 +368,7 @@ class Virtual_Tour_Viewer extends Widget_Base {
             ]
         );
 
-        Upsell::gated_control(
-            $this,
+        $this->add_control(
             'show_autorotate',
             [
                 'label'        => __('Autorotate', 'photo-sphere-viewer'),
@@ -377,27 +376,23 @@ class Virtual_Tour_Viewer extends Widget_Base {
                 'return_value' => 'yes',
                 'default'      => '',
                 'condition'    => ['show_navbar' => 'yes'],
-            ],
-            __('Auto-rotation', 'photo-sphere-viewer'),
-            __('Each scene turns on its own, so a visitor sees the whole room without touching anything.', 'photo-sphere-viewer')
+            ]
         );
 
-        if ($this->is_pro_activated()) {
-            $this->add_control(
-                'autorotate_autoplay',
-                [
-                    'label'        => __('Autorotate Autoplay', 'photo-sphere-viewer'),
-                    'type'         => Controls_Manager::SWITCHER,
-                    'return_value' => 'yes',
-                    'default'      => '',
-                    'condition'    => [
-                        'show_navbar'     => 'yes',
-                        'show_autorotate' => 'yes',
-                    ],
-                    'description'  => __('When enabled, the panorama starts rotating automatically. When disabled, the autorotate button is shown but rotation must be started manually.', 'photo-sphere-viewer'),
-                ]
-            );
-        }
+        $this->add_control(
+            'autorotate_autoplay',
+            [
+                'label'        => __('Autorotate Autoplay', 'photo-sphere-viewer'),
+                'type'         => Controls_Manager::SWITCHER,
+                'return_value' => 'yes',
+                'default'      => '',
+                'condition'    => [
+                    'show_navbar'     => 'yes',
+                    'show_autorotate' => 'yes',
+                ],
+                'description'  => __('When enabled, the panorama starts rotating automatically. When disabled, the autorotate button is shown but rotation must be started manually.', 'photo-sphere-viewer'),
+            ]
+        );
 
         $this->add_control(
             'show_download',
@@ -459,6 +454,7 @@ class Virtual_Tour_Viewer extends Widget_Base {
 
     protected function render() {
         $settings = $this->get_settings_for_display();
+        ReviewNotice::record_viewer();
         $is_pro   = $this->is_pro_activated();
         // Full-resolution originals are Pro on every surface — see Tiers.
         $use_original = Tiers::allow_original_image($settings['use_original_image'] ?? 'no');
@@ -494,7 +490,7 @@ class Virtual_Tour_Viewer extends Widget_Base {
             $node = [
                 'id'        => 'scene-' . ($index + 1),
                 'panorama'  => $scene_panorama_url,
-                'name'      => $scene['scene_name'],
+                'name'      => ViewerConfig::html($scene['scene_name'] ?? ''),
                 'thumbnail' => !empty($scene['scene_thumbnail']['url'])
                     ? $scene['scene_thumbnail']['url']
                     : $scene_panorama_url,
@@ -502,7 +498,7 @@ class Virtual_Tour_Viewer extends Widget_Base {
             ];
 
             if (!empty($scene['scene_caption'])) {
-                $node['caption'] = $scene['scene_caption'];
+                $node['caption'] = ViewerConfig::html($scene['scene_caption']);
             }
 
             if (!empty($scene['scene_default_yaw']) || !empty($scene['scene_default_pitch'])) {
@@ -545,10 +541,12 @@ class Virtual_Tour_Viewer extends Widget_Base {
             $nodes[] = $node;
         }
 
-        if (empty($nodes)) return;
+        if (empty($nodes)) {
+            echo '<div style="padding: 20px; text-align: center; color: #999;">' . esc_html__('Add a 360° photo to at least one scene.', 'photo-sphere-viewer') . '</div>';
+            return;
+        }
 
-        $start_scene = isset($settings['start_scene']) ? max(1, (int) $settings['start_scene']) : 1;
-        $start_node_id = 'scene-' . $start_scene;
+        list($nodes, $start_node_id) = ViewerConfig::finalize_tour($nodes, $settings['start_scene'] ?? 1);
 
         // Gallery items for the gallery plugin (Pro only)
         $gallery_items = [];
@@ -589,7 +587,7 @@ class Virtual_Tour_Viewer extends Widget_Base {
             ] : null,
         ]);
 
-        $this->add_render_attribute('viewer', 'data-settings', wp_json_encode($data));
+        $this->add_render_attribute('viewer', 'data-settings', ViewerConfig::to_json($data));
 
         printf(
             '<div id="%1$s" %2$s></div>',

@@ -1,3 +1,42 @@
+#### 2.4.0 [October 27, 2026]
+
+**Added**
+- Info hotspots are free — up to five per panorama, with a label, text and a link. Pro removes the limit and adds a photo to each panel
+- A one-time, dismissible request for a WordPress.org review, shown only after a viewer has been live for a few days, with a link to the support forum for anyone who is stuck
+- WordPress Playground blueprint (`.wordpress-org/blueprints/blueprint.json`) for the plugin page's Live Preview
+- 360° Virtual Tour block: pick several photos and they are linked in order; place each arrow and each scene's starting view by clicking on the photo. Has its own switch on the Block Editor screen (`psv-tour-block`)
+- "Place on panorama" for hotspots in the 360° Panorama block, using the same position picker
+- `autorotate_autoplay` attribute on `[psv_tour]`
+
+**Changed**
+- Auto-rotation is free again on every surface. Nothing starts rotating unless "Autoplay" is enabled
+- Gyroscope viewing, 360° video autoplay and loop, and 3D HDR lighting and skybox are free
+- Pro centres on unlimited hotspots with photos, full-resolution originals, the tour gallery and compass, the panorama gallery, restricted viewing angles, camera orbit and priority support. Pro sites render exactly as before
+- The admin shortcode builder reads the free feature list from `Tiers`, so it unlocks exactly what the render paths allow
+- Redesigned dashboard: a sticky top bar with Docs and Upgrade, larger type and icons, one colour per feature, and better contrast throughout. The "Integration" menu item is now "Dashboard"
+
+**Fixed**
+- The gyroscope never switched on: its toolbar button only joins the viewer's default toolbar, which no embed uses, so it is now added whenever the gyroscope is enabled
+- `[psv_tour scenes='[…]']`, and `hotspots` / `gallery` JSON on `[psv]`, never worked in post content: WordPress ends a shortcode at its first `]`, so the tour showed "Please provide a scenes attribute". A `the_content` filter now rewrites these attributes into a bracket-free `b64:` form before parsing, which repairs existing posts, and the Shortcode Builder writes that form directly
+- Info hotspots were unstyled on production sites: `ViteAssets` registered every stylesheet of the entry under one handle (`psv-style`), so only the viewer's CSS loaded and `style.css` was dropped. Each file now gets its own handle and `psv-style` depends on them
+- 360° video autoplay and mute were passed to `VideoPlugin`, which has no such options. They now go to `EquirectangularVideoAdapter.withConfig()`, and "Loop" is applied to the `<video>` element, which the adapter otherwise always loops
+- `autostartDelay`, `autorotateSpeed` and the mouse-wheel speed were sent as core viewer options, which Photo Sphere Viewer 5 drops. They now reach the autorotate plugin and `zoomSpeed`
+- Virtual tours with an out-of-range start scene, or links to a scene without a photo, failed to start (`ViewerConfig::finalize_tour()`)
+- Shortcode `width` / `height` values that carried a unit produced `600px%`; `ViewerConfig::css_length()` keeps valid lengths and rejects anything else, including stray CSS in `[psv_ar]`
+- Saved builder shortcodes lost `%xx` sequences in image URLs to `sanitize_text_field()`
+- Re-initialising a viewer on the same element destroyed it and never built a new one
+
+**Security**
+- Captions, descriptions, scene names and gallery names go through `wp_kses_post()` (`ViewerConfig::html()`); Photo Sphere Viewer renders them as HTML, and Contributors can write shortcodes and Elementor widgets
+- `data-settings` is encoded with `JSON_HEX_*` (`ViewerConfig::to_json()`), because `esc_attr()` does not re-encode existing entities, so `&lt;img onerror=…&gt;` reached the viewer as markup
+
+**Release**
+- `release.yml` runs `composer install --no-dev`, so the GitHub release zip includes the Freemius SDK, pins Node 22 for Vite 7, and also excludes `vite.config.js`, `.prettierrc`, `.distignore` and `.claude/`
+- A missing Freemius SDK no longer causes a fatal error
+
+**Removed**
+- Elementor controls with no Photo Sphere Viewer 5 equivalent: Longitude Range, Latitude Range, Zoom Button Increment, Capture Cursor
+
 #### 2.3.0 [September 11, 2026]
 
 **Added**

@@ -342,7 +342,7 @@ class AR_3D_Viewer extends Widget_Base {
         $this->end_controls_section();
 
         // =====================================================================
-        // Section: Light & Environment (Pro)
+        // Section: Light & Environment
         // =====================================================================
         $this->start_controls_section(
             '_ar_environment_section',
@@ -352,8 +352,7 @@ class AR_3D_Viewer extends Widget_Base {
             ]
         );
 
-        Upsell::gated_control(
-            $this,
+        $this->add_control(
             'ar_env_source_type',
             [
                 'label'       => __('Environment Image Source', 'photo-sphere-viewer'),
@@ -372,39 +371,34 @@ class AR_3D_Viewer extends Widget_Base {
                     ],
                 ],
                 'description' => __('HDR image for lighting and reflections.', 'photo-sphere-viewer'),
-            ],
-            __('HDR environment lighting', 'photo-sphere-viewer'),
-            __('Products look lit and reflective instead of flat and grey.', 'photo-sphere-viewer')
+            ]
         );
 
-        if ($this->is_pro_activated()) {
-            $this->add_control(
-                'ar_environment_url',
-                [
-                    'label'       => __('Environment Image URL', 'photo-sphere-viewer'),
-                    'type'        => Controls_Manager::URL,
-                    'description' => __('HDR image used for reflections and lighting.', 'photo-sphere-viewer'),
-                    'render_type' => 'template',
-                    'options'     => false,
-                    'condition'   => ['ar_env_source_type' => 'remote'],
-                ]
-            );
+        $this->add_control(
+            'ar_environment_url',
+            [
+                'label'       => __('Environment Image URL', 'photo-sphere-viewer'),
+                'type'        => Controls_Manager::URL,
+                'description' => __('HDR image used for reflections and lighting.', 'photo-sphere-viewer'),
+                'render_type' => 'template',
+                'options'     => false,
+                'condition'   => ['ar_env_source_type' => 'remote'],
+            ]
+        );
 
-            $this->add_control(
-                'ar_environment_file',
-                [
-                    'label'       => __('Environment Image', 'photo-sphere-viewer'),
-                    'type'        => Controls_Manager::MEDIA,
-                    'description' => __('Select an HDR image from the media library.', 'photo-sphere-viewer'),
-                    'render_type' => 'template',
-                    'options'     => false,
-                    'condition'   => ['ar_env_source_type' => 'self'],
-                ]
-            );
-        }
+        $this->add_control(
+            'ar_environment_file',
+            [
+                'label'       => __('Environment Image', 'photo-sphere-viewer'),
+                'type'        => Controls_Manager::MEDIA,
+                'description' => __('Select an HDR image from the media library.', 'photo-sphere-viewer'),
+                'render_type' => 'template',
+                'options'     => false,
+                'condition'   => ['ar_env_source_type' => 'self'],
+            ]
+        );
 
-        Upsell::gated_control(
-            $this,
+        $this->add_control(
             'ar_skybox_source_type',
             [
                 'label'       => __('Skybox Image Source', 'photo-sphere-viewer'),
@@ -424,42 +418,30 @@ class AR_3D_Viewer extends Widget_Base {
                 ],
                 'separator'   => 'before',
                 'description' => __('Background skybox image for the scene.', 'photo-sphere-viewer'),
-            ],
-            __('Skybox background', 'photo-sphere-viewer'),
-            __('Drop the model into a real scene instead of an empty backdrop.', 'photo-sphere-viewer')
+            ]
         );
 
-        if ($this->is_pro_activated()) {
-            $this->add_control(
-                'ar_skybox_url',
-                [
-                    'label'       => __('Skybox Image URL', 'photo-sphere-viewer'),
-                    'type'        => Controls_Manager::URL,
-                    'render_type' => 'template',
-                    'options'     => false,
-                    'condition'   => ['ar_skybox_source_type' => 'remote'],
-                ]
-            );
+        $this->add_control(
+            'ar_skybox_url',
+            [
+                'label'       => __('Skybox Image URL', 'photo-sphere-viewer'),
+                'type'        => Controls_Manager::URL,
+                'render_type' => 'template',
+                'options'     => false,
+                'condition'   => ['ar_skybox_source_type' => 'remote'],
+            ]
+        );
 
-            $this->add_control(
-                'ar_skybox_file',
-                [
-                    'label'       => __('Skybox Image', 'photo-sphere-viewer'),
-                    'type'        => Controls_Manager::MEDIA,
-                    'render_type' => 'template',
-                    'options'     => false,
-                    'condition'   => ['ar_skybox_source_type' => 'self'],
-                ]
-            );
-        }
-
-        if (!$this->is_pro_activated()) {
-            Upsell::cta(
-                $this,
-                'ar_environment_pro_cta',
-                __('Light your 3D models like a product photo.', 'photo-sphere-viewer')
-            );
-        }
+        $this->add_control(
+            'ar_skybox_file',
+            [
+                'label'       => __('Skybox Image', 'photo-sphere-viewer'),
+                'type'        => Controls_Manager::MEDIA,
+                'render_type' => 'template',
+                'options'     => false,
+                'condition'   => ['ar_skybox_source_type' => 'self'],
+            ]
+        );
 
         $this->end_controls_section();
 
@@ -510,6 +492,7 @@ class AR_3D_Viewer extends Widget_Base {
 
     protected function render() {
         $settings = $this->get_settings_for_display();
+        ReviewNotice::record_viewer();
         $is_pro   = $this->is_pro_activated();
 
         // ── Resolve model URL ─────────────────────────────────────────────────
@@ -540,30 +523,32 @@ class AR_3D_Viewer extends Widget_Base {
         $shadow        = isset($settings['ar_shadow_intensity']['size']) ? floatval($settings['ar_shadow_intensity']['size']) : 1;
         $auto_rotate   = 'yes' === ($settings['ar_auto_rotate'] ?? '');
 
-        // ── Pro: environment, skybox, camera orbit, disable zoom/tap ──────────
+        // ── Environment and skybox ────────────────────────────────────────────
         $environment_url = '';
         $skybox_url      = '';
+
+        if (!empty($settings['ar_env_source_type'])) {
+            if ('self' === $settings['ar_env_source_type'] && !empty($settings['ar_environment_file']['url'])) {
+                $environment_url = $settings['ar_environment_file']['url'];
+            } elseif (!empty($settings['ar_environment_url']['url'])) {
+                $environment_url = $settings['ar_environment_url']['url'];
+            }
+        }
+
+        if (!empty($settings['ar_skybox_source_type'])) {
+            if ('self' === $settings['ar_skybox_source_type'] && !empty($settings['ar_skybox_file']['url'])) {
+                $skybox_url = $settings['ar_skybox_file']['url'];
+            } elseif (!empty($settings['ar_skybox_url']['url'])) {
+                $skybox_url = $settings['ar_skybox_url']['url'];
+            }
+        }
+
+        // ── Pro: camera orbit, disable zoom/tap ───────────────────────────────
         $camera_orbit    = '';
         $disable_zoom    = false;
         $disable_tap     = false;
 
         if ($is_pro) {
-            if (!empty($settings['ar_env_source_type'])) {
-                if ('self' === $settings['ar_env_source_type'] && !empty($settings['ar_environment_file']['url'])) {
-                    $environment_url = $settings['ar_environment_file']['url'];
-                } elseif (!empty($settings['ar_environment_url']['url'])) {
-                    $environment_url = $settings['ar_environment_url']['url'];
-                }
-            }
-
-            if (!empty($settings['ar_skybox_source_type'])) {
-                if ('self' === $settings['ar_skybox_source_type'] && !empty($settings['ar_skybox_file']['url'])) {
-                    $skybox_url = $settings['ar_skybox_file']['url'];
-                } elseif (!empty($settings['ar_skybox_url']['url'])) {
-                    $skybox_url = $settings['ar_skybox_url']['url'];
-                }
-            }
-
             $camera_orbit = !empty($settings['ar_camera_orbit']) ? $settings['ar_camera_orbit'] : '';
             $disable_zoom = 'yes' === ($settings['ar_disable_zoom'] ?? '');
             $disable_tap  = 'yes' === ($settings['ar_disable_tap'] ?? '');

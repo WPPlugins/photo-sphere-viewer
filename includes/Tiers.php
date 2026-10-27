@@ -21,14 +21,39 @@ final class Tiers {
     /**
      * Navbar buttons that require the Pro add-on.
      *
-     * Zoom, caption, download and fullscreen stay free on every surface —
-     * they are what a visitor expects from a 360° viewer. Auto-rotation is
-     * Pro by product decision.
+     * Zoom, caption, download, fullscreen and auto-rotation stay free on every
+     * surface — they are what a visitor expects from a 360° viewer, and every
+     * competing plugin ships them free. Auto-rotation was Pro in 2.3.0; it
+     * cost us a review and no sales, so it is free again.
      *
      * Whatever is listed here must be listed everywhere: the value of a gate
      * is set by the loosest surface, and `[psv]` can always be hand-written.
      */
-    const PRO_NAVBAR_ITEMS = ['move', 'autorotate', 'description', 'gallery'];
+    const PRO_NAVBAR_ITEMS = ['move', 'description', 'gallery'];
+
+    /**
+     * How many info hotspots a panorama shows without Pro.
+     *
+     * Enough to label the rooms of a listing, so free users get a working
+     * tour instead of a locked panel. Pro removes the cap and adds a photo to
+     * each hotspot's panel.
+     */
+    const FREE_HOTSPOT_LIMIT = 5;
+
+    /**
+     * Features that used to be Pro and are now free, keyed as the admin
+     * shortcode builder names them. Localized as `psvAdminData.freeFeatures`
+     * so the builder unlocks exactly what the render paths allow.
+     */
+    const FREE_FEATURES = [
+        'autorotate',
+        'gyroscope',
+        'hotspots',
+        'video_autoplay',
+        'video_loop',
+        'ar_env',
+        'ar_skybox',
+    ];
 
     /**
      * Extra Pro-only navbar items for specific render surfaces.
@@ -119,6 +144,21 @@ final class Tiers {
     }
 
     /**
+     * Maximum hotspots rendered per panorama, or null for no limit (Pro).
+     */
+    public static function hotspot_limit(): ?int {
+        return ProStatus::is_active() ? null : self::FREE_HOTSPOT_LIMIT;
+    }
+
+    /**
+     * May a hotspot's panel show a photo? Pro only — free panels carry the
+     * title, text and link.
+     */
+    public static function allow_hotspot_images(): bool {
+        return ProStatus::is_active();
+    }
+
+    /**
      * The complete feature matrix, used by the Upgrade screen's comparison
      * table. Generated here rather than hard-coded in JavaScript so the table
      * cannot claim something is Pro while the code ships it free.
@@ -133,14 +173,15 @@ final class Tiers {
                     ['name' => __('360° panorama display, drag, pinch & touch', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Unlimited panoramas — no watermark, no cap', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Zoom, caption, download & fullscreen controls', 'photo-sphere-viewer'), 'free' => true],
-                    ['name' => __('Auto-rotation, with speed and start delay', 'photo-sphere-viewer'), 'free' => false],
+                    ['name' => __('Auto-rotation, with speed and start delay', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Field of view, start angle, movement & fisheye', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Navbar, caption & typography styling', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('On-screen move buttons', 'photo-sphere-viewer'), 'free' => false],
                     ['name' => __('Description panel over the viewer', 'photo-sphere-viewer'), 'free' => false],
                     ['name' => __('Full-resolution originals — keeps 40MP drone detail WordPress would downscale', 'photo-sphere-viewer'), 'free' => false],
                     ['name' => __('Panorama gallery bar', 'photo-sphere-viewer'), 'free' => false],
-                    ['name' => __('Info hotspots — clickable points with a photo, text and a link', 'photo-sphere-viewer'), 'free' => false],
+                    ['name' => __('Info hotspots — up to 5 per panorama, with a label, text and a link', 'photo-sphere-viewer'), 'free' => true],
+                    ['name' => __('Unlimited hotspots, with a photo in each panel', 'photo-sphere-viewer'), 'free' => false],
                 ],
             ],
             [
@@ -149,7 +190,7 @@ final class Tiers {
                     ['name' => __('Unlimited scenes linked by 3D arrow hotspots', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Per-scene starting angle and caption', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Zoom, fullscreen & download controls', 'photo-sphere-viewer'), 'free' => true],
-                    ['name' => __('Auto-rotation through each scene', 'photo-sphere-viewer'), 'free' => false],
+                    ['name' => __('Auto-rotation through each scene', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Scene gallery bar — visitors jump straight to a room', 'photo-sphere-viewer'), 'free' => false],
                     ['name' => __('Compass overlay showing which way the visitor faces', 'photo-sphere-viewer'), 'free' => false],
                 ],
@@ -159,8 +200,8 @@ final class Tiers {
                 'items'    => [
                     ['name' => __('360° video playback with play, seek & volume', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Zoom, caption, download & fullscreen controls', 'photo-sphere-viewer'), 'free' => true],
-                    ['name' => __('Muted autoplay on page load', 'photo-sphere-viewer'), 'free' => false],
-                    ['name' => __('Loop playback', 'photo-sphere-viewer'), 'free' => false],
+                    ['name' => __('Muted autoplay on page load', 'photo-sphere-viewer'), 'free' => true],
+                    ['name' => __('Loop playback', 'photo-sphere-viewer'), 'free' => true],
                 ],
             ],
             [
@@ -169,8 +210,8 @@ final class Tiers {
                     ['name' => __('.glb / .gltf model embed with mobile AR button', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Poster image, alt text, sizing & alignment', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Auto-rotate and shadow intensity', 'photo-sphere-viewer'), 'free' => true],
-                    ['name' => __('HDR environment lighting — products look lit, not flat', 'photo-sphere-viewer'), 'free' => false],
-                    ['name' => __('Skybox background image', 'photo-sphere-viewer'), 'free' => false],
+                    ['name' => __('HDR environment lighting — products look lit, not flat', 'photo-sphere-viewer'), 'free' => true],
+                    ['name' => __('Skybox background image', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Custom camera orbit for a fixed product angle', 'photo-sphere-viewer'), 'free' => false],
                     ['name' => __('Lock zoom and tap-to-rotate gestures', 'photo-sphere-viewer'), 'free' => false],
                 ],
@@ -178,7 +219,7 @@ final class Tiers {
             [
                 'category' => __('Viewer plugins', 'photo-sphere-viewer'),
                 'items'    => [
-                    ['name' => __('Gyroscope — phone viewing follows head movement', 'photo-sphere-viewer'), 'free' => false],
+                    ['name' => __('Gyroscope — phone viewing follows head movement', 'photo-sphere-viewer'), 'free' => true],
                     ['name' => __('Restricted viewing angle (visible range)', 'photo-sphere-viewer'), 'free' => false],
                 ],
             ],

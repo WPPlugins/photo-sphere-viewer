@@ -1,0 +1,81 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "photo-sphere-viewer/tour",
+  "version": "1.0.0",
+  "title": "360° Virtual Tour",
+  "category": "media",
+  "icon": "location-alt",
+  "description": "Link 360° photos into a walk-through. Place the arrows between rooms by clicking on each photo.",
+  "keywords": [
+    "360",
+    "virtual tour",
+    "panorama",
+    "real estate",
+    "walkthrough",
+    "vr"
+  ],
+  "textdomain": "photo-sphere-viewer",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": false
+    }
+  },
+  "attributes": {
+    "scenes": {
+      "type": "array",
+      "default": []
+    },
+    "startScene": {
+      "type": "string",
+      "default": ""
+    },
+    "height": {
+      "type": "number",
+      "default": 70
+    },
+    "showNavbar": {
+      "type": "boolean",
+      "default": true
+    },
+    "showZoom": {
+      "type": "boolean",
+      "default": true
+    },
+    "showCaption": {
+      "type": "boolean",
+      "default": true
+    },
+    "showFullscreen": {
+      "type": "boolean",
+      "default": true
+    },
+    "showAutorotate": {
+      "type": "boolean",
+      "default": false
+    },
+    "autorotateAutoplay": {
+      "type": "boolean",
+      "default": false
+    },
+    "showGallery": {
+      "type": "boolean",
+      "default": true
+    },
+    "showCompass": {
+      "type": "boolean",
+      "default": false
+    },
+    "useOriginal": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "editorScript": "file:./index.js"
+}

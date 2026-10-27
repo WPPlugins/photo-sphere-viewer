@@ -37,6 +37,7 @@ function photo_sphere_viewer_delete_site_data() {
         'psv_db_version',
         'psv_activated_time',
         'psv_pro_activated_time',
+        'psv_first_viewer_time',
     );
 
     foreach ( $options as $option ) {
@@ -44,6 +45,10 @@ function photo_sphere_viewer_delete_site_data() {
     }
 
     delete_transient( 'psv_vite_dev_server_active' );
+
+    // Review-notice answers live in user meta; they are site-agnostic, so
+    // deleting them on every pass of a network loop is harmless.
+    delete_metadata( 'user', 0, 'psv_review_notice', '', true );
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is built from the site prefix
     $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}psv_shortcodes" );

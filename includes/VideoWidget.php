@@ -170,8 +170,7 @@ class Video_360_Viewer extends Widget_Base {
             ]
         );
 
-        Upsell::gated_control(
-            $this,
+        $this->add_control(
             'video_autoplay',
             [
                 'label'        => __('Autoplay', 'photo-sphere-viewer'),
@@ -181,9 +180,7 @@ class Video_360_Viewer extends Widget_Base {
                 'return_value' => 'yes',
                 'default'      => '',
                 'description'  => __('Browsers may block autoplay without mute.', 'photo-sphere-viewer'),
-            ],
-            __('Autoplay on load', 'photo-sphere-viewer'),
-            __('The video starts the moment the page opens — muted, so browsers allow it.', 'photo-sphere-viewer')
+            ]
         );
 
         $this->add_control(
@@ -198,8 +195,7 @@ class Video_360_Viewer extends Widget_Base {
             ]
         );
 
-        Upsell::gated_control(
-            $this,
+        $this->add_control(
             'video_loop',
             [
                 'label'        => __('Loop', 'photo-sphere-viewer'),
@@ -208,18 +204,8 @@ class Video_360_Viewer extends Widget_Base {
                 'label_off'    => __('No', 'photo-sphere-viewer'),
                 'return_value' => 'yes',
                 'default'      => '',
-            ],
-            __('Loop playback', 'photo-sphere-viewer'),
-            __('The clip repeats instead of ending on a frozen frame.', 'photo-sphere-viewer')
+            ]
         );
-
-        if (!$this->is_pro_activated()) {
-            Upsell::cta(
-                $this,
-                'video_pro_cta',
-                __('Let a 360° clip play and repeat on its own.', 'photo-sphere-viewer')
-            );
-        }
 
         $this->end_controls_section();
 
@@ -339,7 +325,7 @@ class Video_360_Viewer extends Widget_Base {
 
     protected function render() {
         $settings = $this->get_settings_for_display();
-        $is_pro   = $this->is_pro_activated();
+        ReviewNotice::record_viewer();
 
         // Resolve video URL
         $video_url = '';
@@ -374,19 +360,19 @@ class Video_360_Viewer extends Widget_Base {
 
         $data = ViewerConfig::pack([
             'container'        => sanitize_key($id),
-            'caption'          => $settings['video_caption'] ?? '',
+            'caption'          => ViewerConfig::html($settings['video_caption'] ?? ''),
             'navbar'           => $navbar_options,
             'canvasBackground' => '#000',
             'isVideo'          => true,
             'videoSource'      => $video_url,
             'videoPlugin'      => [
-                'autoplay' => $is_pro && isset($settings['video_autoplay']) && $settings['video_autoplay'] === 'yes',
+                'autoplay' => isset($settings['video_autoplay']) && $settings['video_autoplay'] === 'yes',
                 'muted'    => isset($settings['video_muted']) && $settings['video_muted'] === 'yes',
-                'loop'     => $is_pro && isset($settings['video_loop']) && $settings['video_loop'] === 'yes',
+                'loop'     => isset($settings['video_loop']) && $settings['video_loop'] === 'yes',
             ],
         ]);
 
-        $this->add_render_attribute('viewer', 'data-settings', wp_json_encode($data));
+        $this->add_render_attribute('viewer', 'data-settings', ViewerConfig::to_json($data));
 
         printf(
             '<div id="%1$s" %2$s></div>',

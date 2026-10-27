@@ -111,7 +111,7 @@ class Admin {
         return false;
     }
     public function photo_sphere_viewer_settings_link($links) {
-        $settings_link = '<a href="' . admin_url('admin.php?page=photo-sphere-viewer') . '">Settings</a>';
+        $settings_link = '<a href="' . esc_url(admin_url('admin.php?page=photo-sphere-viewer')) . '">' . esc_html__('Settings', 'photo-sphere-viewer') . '</a>';
         array_unshift($links, $settings_link);
         return $links;
     }
@@ -179,6 +179,9 @@ class Admin {
                 // the comparison table cannot claim a feature is Pro while the
                 // code ships it free.
                 'features'      => Tiers::feature_matrix(),
+                // Builder fields unlocked without Pro, and the hotspot cap.
+                'freeFeatures'     => Tiers::FREE_FEATURES,
+                'freeHotspotLimit' => Tiers::FREE_HOTSPOT_LIMIT,
                 'activatedTime' => (int) get_option('psv_activated_time', 0),
                 // Bundled panorama used by the first-run screen. Empty when
                 // the viewer bundle was not loaded, so the screen stays hidden.
@@ -280,7 +283,7 @@ class Admin {
         add_submenu_page(
             'photo-sphere-viewer',
             '',
-            esc_html__('Integration', 'photo-sphere-viewer'),
+            esc_html__('Dashboard', 'photo-sphere-viewer'),
             'manage_options',
             'photo-sphere-viewer'
         );

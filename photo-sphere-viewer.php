@@ -3,15 +3,15 @@
 /**
  * Plugin Name: Photo Sphere Viewer
  * Plugin URI: https://wpxero.com/plugins/photo-sphere-viewer/
- * Description: Photo Sphere Viewer renders 360° panoramas shots with Photo Sphere, the new camera mode of Android 4.2 Jelly Bean and above. It also supports cube panoramas.
- * Version: 2.3.0
+ * Description: 360° virtual tours with info hotspots, 360° panoramas, 360° video and AR 3D models — added with a block, Elementor widgets or shortcodes.
+ * Version: 2.4.0
  * Author: WPXERO
  * Author URI: https://wpxero.com/
  * Text Domain: photo-sphere-viewer
  * License: GPL3
  * Domain Path: /languages/
  * Elementor requires at least: 3.0.0
- * Elementor tested up to: 4.2.4
+ * Elementor tested up to: 4.0.9
  */
 
 
@@ -28,7 +28,7 @@ if (!defined('ABSPATH')) {
 
 
 // Some pre define value for easy use const  as ;
-define('PSV_VER', '2.3.0');
+define('PSV_VER', '2.4.0');
 define('PSV__FILE__', __FILE__);
 define('PSV_URL', plugins_url('/', PSV__FILE__));
 define('PSV_ASSETS_URL', PSV_URL . 'assets/');
@@ -64,6 +64,7 @@ final class PhotoSphereViewerPlugin {
         require_once(dirname(__FILE__) . '/includes/ViewerConfig.php');
         require_once(dirname(__FILE__) . '/includes/ImageResolver.php');
         require_once(dirname(__FILE__) . '/includes/Hotspots.php');
+        require_once(dirname(__FILE__) . '/includes/ReviewNotice.php');
 
         $this->init_admin_page();
         $this->setup_freemius_sdk();
@@ -88,9 +89,17 @@ final class PhotoSphereViewerPlugin {
     public function init_admin_page() {
         require_once(dirname(__FILE__) . '/includes/Admin.php');
         new Includes\Admin();
+        new Includes\ReviewNotice();
     }
 
     private function setup_freemius_sdk() {
+        // A zip built without `composer install` has no SDK. Requiring it
+        // anyway is a fatal error that takes the whole site down, so run
+        // without licensing instead; Upsell and Pro both check psv_fs exists.
+        if (! file_exists(dirname(__FILE__) . '/vendor/freemius/wordpress-sdk/start.php')) {
+            return;
+        }
+
         if (! function_exists('psv_fs')) {
             // Create a helper function for easy SDK access.
             function psv_fs() {

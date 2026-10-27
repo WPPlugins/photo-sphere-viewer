@@ -132,16 +132,64 @@ class ViteAssets {
 
         add_filter('script_loader_tag', [$this, 'add_module_type'], 10, 3);
 
+        // The entry can emit several stylesheets (the viewer's own CSS, then
+        // ours). Registering them all under one handle kept only the first, so
+        // the hotspot styles never reached the page. Every file but the last
+        // gets its own handle, and `<prefix>-style` depends on them in order.
         if (! empty($main_asset['css'])) {
-            foreach ($main_asset['css'] as $css_file) {
-                wp_register_style(
-                    $handle_prefix . '-style',
-                    $this->plugin_url . 'assets/dist/' . $css_file,
-                    [],
-                    PSV_VER
-                );
+            $css_files = array_values($main_asset['css']);
+            $last      = array_pop($css_files);
+            $deps      = [];
+
+            foreach ($css_files as $i => $css_file) {
+                $part = $handle_prefix . '-style-part-' . $i;
+                wp_register_style($part, $this->plugin_url . 'assets/dist/' . $css_file, $deps, PSV_VER);
+                $deps = [$part];
             }
+
+            wp_register_style(
+                $handle_prefix . '-style',
+                $this->plugin_url . 'assets/dist/' . $last,
+                $deps,
+                PSV_VER
+            );
         }
+    }
+
+    /**
+     * URLs of the viewer bundle, for loading it on demand outside the normal
+     * enqueue — the block editor's position picker injects these only when a
+     * user opens it, so the editor does not carry three.js on every load.
+     *
+     * @return array{scripts: string[], styles: string[]} Module scripts in load order, and stylesheets.
+     */
+    public function asset_urls(): array {
+        if ($this->is_dev) {
+            return [
+                'scripts' => ['http://localhost:5173/@vite/client', 'http://localhost:5173/src/frontend/index.js'],
+                'styles'  => [],
+            ];
+        }
+
+        $manifest_path = $this->plugin_dir . '/assets/dist/.vite/manifest.json';
+
+        if (! file_exists($manifest_path)) {
+            return ['scripts' => [], 'styles' => []];
+        }
+
+        $manifest = json_decode(file_get_contents($manifest_path), true); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+        $main     = $manifest['src/frontend/index.js'] ?? null;
+
+        if (! $main) {
+            return ['scripts' => [], 'styles' => []];
+        }
+
+        return [
+            'scripts' => [$this->plugin_url . 'assets/dist/' . $main['file']],
+            'styles'  => array_map(function ($css) {
+                return $this->plugin_url . 'assets/dist/' . $css;
+            }, $main['css'] ?? []),
+        ];
     }
 
     /**

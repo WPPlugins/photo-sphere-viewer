@@ -16,6 +16,60 @@ class PhotoSphereViewerShortcode {
         add_shortcode('psv_tour', array($this, 'render_tour_shortcode'));
         add_shortcode('psv_video', array($this, 'render_video_shortcode'));
         add_shortcode('psv_ar', array($this, 'render_ar_shortcode'));
+
+        // Before wptexturize (10) and do_shortcode (11) — see protect_json_attributes().
+        add_filter('the_content', array($this, 'protect_json_attributes'), 8);
+        add_filter('widget_text_content', array($this, 'protect_json_attributes'), 8);
+        add_filter('widget_block_content', array($this, 'protect_json_attributes'), 8);
+    }
+
+    /** Shortcode attributes that carry a JSON array. */
+    const JSON_ATTRS = ['scenes', 'hotspots', 'gallery'];
+
+    /**
+     * Rewrite JSON-array attributes in our shortcodes into the bracket-free
+     * `b64:` form before WordPress parses them.
+     *
+     * WordPress ends a shortcode at its first `]`, so
+     * `[psv_tour scenes='[{…}]']` — the documented form, and what the builder
+     * produced before 2.4.0 — was cut short and rendered "Please provide a
+     * scenes attribute" in every post. Rewriting here repairs those existing
+     * embeds without anyone editing their pages.
+     *
+     * @param string $content Post or widget content.
+     * @return string
+     */
+    public function protect_json_attributes($content) {
+        if (!is_string($content) || false === strpos($content, "='[")) {
+            return $content;
+        }
+
+        $json_attrs = implode('|', self::JSON_ATTRS);
+
+        // One of our tags, up to its real closing bracket: any run of
+        // non-bracket characters or single-quoted JSON arrays of objects.
+        $tag = "/\\[(?:psv|photo_sphere_viewer|psv_tour)\\b(?:'\\[\\{.*?\\}\\]'|[^\\[\\]])*\\]/s";
+
+        $rewritten = preg_replace_callback($tag, function ($match) use ($json_attrs) {
+            $tag_text = preg_replace_callback(
+                "/\\b({$json_attrs})='(\\[\\{.*?\\}\\])'/s",
+                function ($attr) {
+                    // Leave anything that is not valid JSON exactly as written.
+                    if (!is_array(json_decode($attr[2], true))) {
+                        return $attr[0];
+                    }
+
+                    return $attr[1] . '="' . ViewerConfig::encode_json_attr($attr[2]) . '"';
+                },
+                $match[0]
+            );
+
+            return null === $tag_text ? $match[0] : $tag_text;
+        }, $content);
+
+        // preg_* returns null on a PCRE error (backtrack limit on a very long
+        // post). Never let this filter blank someone's page.
+        return null === $rewritten ? $content : $rewritten;
     }
 
     /**
@@ -26,15 +80,19 @@ class PhotoSphereViewerShortcode {
      * Gallery attrs:  gallery (JSON), gallery_visible, gallery_hide_on_click,
      *                 gallery_arrows, gallery_thumb_width, gallery_thumb_height
      *
-     * Premium attrs:  compass, compass_size, gyroscope,
-     *                 visible_range_yaw, visible_range_pitch,
+     * Free attrs:     gyroscope, autorotate_*,
      *                 hotspots (JSON array of
-     *                   {title, text, image, link, link_text, yaw, pitch, style})
+     *                   {title, text, image, link, link_text, yaw, pitch, style}) —
+     *                   capped at Tiers::FREE_HOTSPOT_LIMIT, `image` ignored, without Pro
+     *
+     * Premium attrs:  compass, compass_size,
+     *                 visible_range_yaw, visible_range_pitch
      */
     public function render_shortcode($atts, $content = null) {
         wp_enqueue_script('psv-main');
         wp_enqueue_style('psv-style');
         self::$instance_count++;
+        ReviewNotice::record_viewer();
 
         $default = [
             'id'                     => '',
@@ -54,7 +112,7 @@ class PhotoSphereViewerShortcode {
             'longitude_range'        => 0,
             'latitude_range'         => 0,
             'autorotate_delay'       => '',
-            'autorotate_speed'       => 10,
+            'autorotate_speed'       => '',
             'autorotate_autoplay'    => 'no',
             'fish_eye'               => 'no',
             'mouse_wheel'            => 'yes',
@@ -76,12 +134,12 @@ class PhotoSphereViewerShortcode {
             'gallery_arrows'         => 'no',
             'gallery_thumb_width'    => 200,
             'gallery_thumb_height'   => 100,
-            // Info hotspots (Pro) — JSON array, see Hotspots::from_json()
+            // Info hotspots — JSON array, see Hotspots::from_json()
             'hotspots'               => '',
+            'gyroscope'              => 'no',
             // Premium plugins
             'compass'                => 'no',
             'compass_size'           => 120,
-            'gyroscope'              => 'no',
             'visible_range_yaw'      => '',
             'visible_range_pitch'    => '',
             // Image quality (default ON: load the original uploaded file when possible)
@@ -102,13 +160,14 @@ class PhotoSphereViewerShortcode {
 
         $id             = wp_unique_id('xero-psv-container-');
         $navbar_options = Tiers::filter_navbar(array_map('trim', explode(',', $atts['navbar'])));
-        $autorotate     = ($atts['autorotate_delay'] !== '') ? $atts['autorotate_delay'] : false;
-        $autorotate_speed = ($atts['autorotate_speed'] !== '') ? (float) ($atts['autorotate_speed'] / 100) : 0.2;
+        $autorotate     = is_numeric($atts['autorotate_delay']) ? max(0, (int) $atts['autorotate_delay']) : false;
+        // Hundredths of a radian per second (10 ≈ 1 rpm). Unset keeps the viewer's 2 rpm.
+        $autorotate_speed = is_numeric($atts['autorotate_speed']) ? (float) $atts['autorotate_speed'] / 100 : null;
 
         // ── Gallery plugin ──
         $gallery_plugin = null;
         if (!empty($atts['gallery']) && $this->is_pro_activated()) {
-            $gallery_items_raw = json_decode(wp_unslash($atts['gallery']), true);
+            $gallery_items_raw = ViewerConfig::decode_json_attr($atts['gallery']);
             if (is_array($gallery_items_raw) && count($gallery_items_raw)) {
                 $gallery_items = [];
                 foreach ($gallery_items_raw as $i => $item) {
@@ -116,7 +175,7 @@ class PhotoSphereViewerShortcode {
                     $gallery_panorama_url = ImageResolver::resolve_url($item['panorama'], $use_original, 'gallery-item');
                     $gallery_items[] = [
                         'id'        => 'gallery-' . ($i + 1),
-                        'name'      => $item['name'] ?? ('Panorama ' . ($i + 1)),
+                        'name'      => ViewerConfig::html($item['name'] ?? ('Panorama ' . ($i + 1))),
                         'panorama'  => $gallery_panorama_url,
                         'thumbnail' => $item['thumbnail'] ?? $gallery_panorama_url,
                     ];
@@ -137,12 +196,13 @@ class PhotoSphereViewerShortcode {
             }
         }
 
-        // ── Info hotspots (Pro) ──
+        // ── Info hotspots ──
         $hotspots_plugin = Hotspots::build(Hotspots::from_json($atts['hotspots']), 'hotspot');
+
+        $gyroscope_plugin = ('yes' === $atts['gyroscope']) ? true : null;
 
         // ── Premium plugins (only when pro is active) ──
         $compass_plugin = null;
-        $gyroscope_plugin = null;
         $visible_range_plugin = null;
 
         if ($this->is_pro_activated()) {
@@ -150,9 +210,6 @@ class PhotoSphereViewerShortcode {
                 $compass_plugin = [
                     'size' => (int) $atts['compass_size'] . 'px',
                 ];
-            }
-            if ('yes' === $atts['gyroscope']) {
-                $gyroscope_plugin = true;
             }
             if (!empty($atts['visible_range_yaw']) || !empty($atts['visible_range_pitch'])) {
                 $vr = [];
@@ -177,20 +234,19 @@ class PhotoSphereViewerShortcode {
         $data = ViewerConfig::pack([
             'container'           => $id,
             'panorama'            => ImageResolver::resolve_url($atts['image'], $use_original, 'panorama'),
-            'caption'             => [$atts['caption']],
+            'caption'             => ViewerConfig::html($atts['caption']),
             'navbar'              => $navbar_options,
             'size'                => [
-                'width'  => $atts['width'] . '%',
-                'height' => $atts['height'] . 'vh',
+                'width'  => ViewerConfig::css_length($atts['width'], '%', '100%'),
+                'height' => ViewerConfig::css_length($atts['height'], 'vh', '80vh'),
             ],
             'minFov'              => $atts['min_fov'],
             'maxFov'              => $atts['max_fov'],
             'defaultZoomLvl'      => $atts['default_zoom_lavel'],
             'defaultYaw'          => $atts['default_yaw'] . 'deg',
             'defaultPitch'        => $atts['default_pitch'] . 'deg',
-            // 0 means "no limit" — send nothing rather than a zero range.
-            'longitudeRange'      => !empty($atts['longitude_range']) ? $atts['longitude_range'] : null,
-            'latitudeRange'       => !empty($atts['latitude_range']) ? $atts['latitude_range'] : null,
+            // longitude_range / latitude_range are Photo Sphere Viewer 4
+            // options that version 5 ignores; Pro's visible range replaces them.
             'autostartDelay'      => $autorotate !== false ? $autorotate : null,
             'autorotateSpeed'     => $autorotate_speed,
             // Back-compat: if a delay was provided, treat as autoplay-on
@@ -202,9 +258,9 @@ class PhotoSphereViewerShortcode {
             'touchmoveTwoFingers' => ('yes' === $atts['touch_move_two_fingers']) ? true : false,
             'captureCursor'       => ('yes' === $atts['capture_cursor']) ? true : false,
             'moveSpeed'           => $atts['move_speed'],
-            'mousewheelSpeed'     => $atts['mouse_wheel_speed'],
+            'zoomSpeed'           => $atts['mouse_wheel_speed'],
             'canvasBackground'    => $atts['canvas_background'],
-            'description'         => $this->is_pro_activated() ? $atts['description_text'] : '',
+            'description'         => $this->is_pro_activated() ? ViewerConfig::html($atts['description_text']) : '',
             // Plugins
             'hotspotsPlugin'      => $hotspots_plugin,
             'galleryPlugin'       => $gallery_plugin,
@@ -213,7 +269,7 @@ class PhotoSphereViewerShortcode {
             'visibleRangePlugin'  => $visible_range_plugin,
         ]);
 
-        $json = wp_json_encode($data);
+        $json = ViewerConfig::to_json($data);
 
         return "<div class='xero-psv-container'><div id='" . esc_attr($id) . "' data-settings='" . esc_attr($json) . "'></div></div>";
     }
@@ -233,11 +289,12 @@ class PhotoSphereViewerShortcode {
      *   gallery      — Show gallery bar: yes/no (default yes) [Pro]
      *   compass      — Show compass: yes/no (default no) [Pro]
      *   navbar       — Comma-separated navbar items
+     *   autorotate_autoplay — yes/no: start rotating on load when `autorotate` is in the navbar
      *   width        — Container width in % (default 100)
      *   height       — Container height in vh (default 80)
      *
-     * Free: basic tour with scenes, navigation, caption navbar
-     * Pro:  gallery, compass, render_mode, zoom, fullscreen
+     * Free: scenes, arrows between them, navbar items allowed by Tiers
+     * Pro:  gallery, compass, render_mode
      *
      * Example:
      *   [psv_tour scenes='[{"name":"Lobby","panorama":"lobby.jpg","links":"2"},
@@ -247,6 +304,7 @@ class PhotoSphereViewerShortcode {
         wp_enqueue_script('psv-main');
         wp_enqueue_style('psv-style');
         self::$instance_count++;
+        ReviewNotice::record_viewer();
 
         $is_pro = $this->is_pro_activated();
 
@@ -257,6 +315,7 @@ class PhotoSphereViewerShortcode {
             'gallery'      => 'yes',
             'compass'      => 'no',
             'navbar'        => 'zoom,caption,fullscreen',
+            'autorotate_autoplay' => 'no',
             'width'        => 100,
             'height'       => 80,
             'use_original' => 'yes',
@@ -270,7 +329,7 @@ class PhotoSphereViewerShortcode {
             return '<p style="color:#999;text-align:center;">' . esc_html__('Please provide a scenes attribute for [psv_tour].', 'photo-sphere-viewer') . '</p>';
         }
 
-        $scenes_raw = json_decode(wp_unslash($atts['scenes']), true);
+        $scenes_raw = ViewerConfig::decode_json_attr($atts['scenes']);
         if (!is_array($scenes_raw) || empty($scenes_raw)) {
             return '<p style="color:#c00;text-align:center;">' . esc_html__('Invalid scenes JSON in [psv_tour].', 'photo-sphere-viewer') . '</p>';
         }
@@ -286,13 +345,13 @@ class PhotoSphereViewerShortcode {
             $node = [
                 'id'        => 'scene-' . ($i + 1),
                 'panorama'  => $scene_panorama_url,
-                'name'      => $scene['name'] ?? ('Scene ' . ($i + 1)),
+                'name'      => ViewerConfig::html($scene['name'] ?? ('Scene ' . ($i + 1))),
                 'thumbnail' => $scene['thumbnail'] ?? $scene_panorama_url,
                 'links'     => [],
             ];
 
             if (!empty($scene['caption'])) {
-                $node['caption'] = $scene['caption'];
+                $node['caption'] = ViewerConfig::html($scene['caption']);
             }
 
             $yaw   = isset($scene['yaw']) ? (float) $scene['yaw'] : 0;
@@ -336,6 +395,8 @@ class PhotoSphereViewerShortcode {
             return '<p style="color:#999;text-align:center;">' . esc_html__('No valid scenes found.', 'photo-sphere-viewer') . '</p>';
         }
 
+        list($nodes, $start_node_id) = ViewerConfig::finalize_tour($nodes, $atts['start_scene']);
+
         $id = wp_unique_id('xero-psv-tour-');
 
         // Filter navbar items — Pro features gated
@@ -368,26 +429,25 @@ class PhotoSphereViewerShortcode {
             $compass_plugin = ['size' => '120px'];
         }
 
-        $start_node_id = 'scene-' . max(1, (int) $atts['start_scene']);
-
         $data = ViewerConfig::pack([
             'container'         => $id,
             'navbar'            => $navbar_options,
+            'autorotateAutoplay' => ('yes' === $atts['autorotate_autoplay']),
             'canvasBackground'  => '#333',
             'size'              => [
-                'width'  => $atts['width'] . '%',
-                'height' => $atts['height'] . 'vh',
+                'width'  => ViewerConfig::css_length($atts['width'], '%', '100%'),
+                'height' => ViewerConfig::css_length($atts['height'], 'vh', '80vh'),
             ],
             'virtualTourPlugin' => [
                 'nodes'       => $nodes,
                 'startNodeId' => $start_node_id,
-                'renderMode'  => $is_pro ? $atts['render_mode'] : '3d',
+                'renderMode'  => ($is_pro && 'markers' === $atts['render_mode']) ? 'markers' : '3d',
             ],
             'galleryPlugin'     => $gallery_plugin,
             'compassPlugin'     => $compass_plugin,
         ]);
 
-        $json = wp_json_encode($data);
+        $json = ViewerConfig::to_json($data);
 
         return "<div class='xero-psv-container'><div id='" . esc_attr($id) . "' data-settings='" . esc_attr($json) . "'></div></div>";
     }
@@ -400,15 +460,15 @@ class PhotoSphereViewerShortcode {
      * Attributes:
      *   src      — Video URL (required)
      *   caption  — Caption text
-     *   autoplay — yes/no (default no) [Pro]
+     *   autoplay — yes/no (default no)
      *   muted    — yes/no (default yes)
-     *   loop     — yes/no (default no) [Pro]
+     *   loop     — yes/no (default no)
      *   navbar   — Comma-separated navbar items
      *   width    — Container width in % (default 100)
      *   height   — Container height in vh (default 80)
      *
-     * Free: basic playback with caption, muted, videoPlay/videoTime/videoVolume
-     * Pro:  autoplay, loop, zoom, fullscreen, download
+     * Everything here is free; navbar items still pass through
+     * Tiers::filter_navbar().
      *
      * Example:
      *   [psv_video src="https://example.com/360-video.mp4" muted="yes" autoplay="no"]
@@ -417,8 +477,7 @@ class PhotoSphereViewerShortcode {
         wp_enqueue_script('psv-main');
         wp_enqueue_style('psv-style');
         self::$instance_count++;
-
-        $is_pro = $this->is_pro_activated();
+        ReviewNotice::record_viewer();
 
         $default = [
             'src'      => PSV_ASSETS_URL . 'videos/photo-sphere-viewer.mp4',
@@ -444,23 +503,23 @@ class PhotoSphereViewerShortcode {
 
         $data = ViewerConfig::pack([
             'container'        => $id,
-            'caption'          => $atts['caption'],
+            'caption'          => ViewerConfig::html($atts['caption']),
             'navbar'           => $navbar_options,
             'canvasBackground' => '#000',
             'size'             => [
-                'width'  => $atts['width'] . '%',
-                'height' => $atts['height'] . 'vh',
+                'width'  => ViewerConfig::css_length($atts['width'], '%', '100%'),
+                'height' => ViewerConfig::css_length($atts['height'], 'vh', '80vh'),
             ],
             'isVideo'          => true,
-            'videoSource'      => $atts['src'],
+            'videoSource'      => esc_url_raw($atts['src']),
             'videoPlugin'      => [
-                'autoplay' => $is_pro && ('yes' === $atts['autoplay']),
+                'autoplay' => ('yes' === $atts['autoplay']),
                 'muted'    => ('yes' === $atts['muted']),
-                'loop'     => $is_pro && ('yes' === $atts['loop']),
+                'loop'     => ('yes' === $atts['loop']),
             ],
         ]);
 
-        $json = wp_json_encode($data);
+        $json = ViewerConfig::to_json($data);
 
         return "<div class='xero-psv-container'><div id='" . esc_attr($id) . "' data-settings='" . esc_attr($json) . "'></div></div>";
     }
@@ -478,10 +537,10 @@ class PhotoSphereViewerShortcode {
      *   height          — Viewer height (default: 500px).
      *   auto_rotate     — yes/no — auto-rotate the model (default: yes).
      *   shadow_intensity — 0–10 shadow depth (default: 1).
-     *
-     * Pro attributes (ignored unless PSV Pro is active):
      *   env             — HDR environment image URL for lighting/reflections.
      *   skybox          — Skybox image URL for scene background.
+     *
+     * Pro attributes (ignored unless PSV Pro is active):
      *   camera_orbit    — Camera orbit string, e.g. "45deg 55deg 4m".
      *   disable_zoom    — yes/no — disable zoom gesture (default: no).
      *   disable_tap     — yes/no — disable tap-to-rotate (default: no).
@@ -503,6 +562,7 @@ class PhotoSphereViewerShortcode {
         wp_enqueue_script('psv-ar-model-viewer');
 
         self::$instance_count++;
+        ReviewNotice::record_viewer();
         $is_pro = $this->is_pro_activated();
 
         $default = [
@@ -514,9 +574,9 @@ class PhotoSphereViewerShortcode {
             'height'           => '500px',
             'auto_rotate'      => 'yes',
             'shadow_intensity' => '1',
-            // Pro
             'env'              => '',
             'skybox'           => '',
+            // Pro
             'camera_orbit'     => '',
             'disable_zoom'     => 'no',
             'disable_tap'      => 'no',
@@ -534,12 +594,12 @@ class PhotoSphereViewerShortcode {
         $mv_attrs = [
             'src'              => esc_url($atts['src']),
             'alt'              => esc_attr($atts['alt']),
-            'shadow-intensity' => esc_attr($atts['shadow_intensity']),
+            'shadow-intensity' => is_numeric($atts['shadow_intensity']) ? (string) max(0, min(10, (float) $atts['shadow_intensity'])) : '1',
             'camera-controls'  => '',
             'touch-action'     => 'pan-y',
             'tone-mapping'     => 'neutral',
             'ar'               => '',
-            'style'            => 'width:100%;height:' . esc_attr($atts['height']) . ';display:block;',
+            'style'            => 'width:100%;height:' . ViewerConfig::css_length($atts['height'], 'px', '500px') . ';display:block;',
         ];
 
         if (!empty($atts['poster'])) {
@@ -550,14 +610,15 @@ class PhotoSphereViewerShortcode {
             $mv_attrs['auto-rotate'] = '';
         }
 
+        if (!empty($atts['env'])) {
+            $mv_attrs['environment-image'] = esc_url($atts['env']);
+        }
+        if (!empty($atts['skybox'])) {
+            $mv_attrs['skybox-image'] = esc_url($atts['skybox']);
+        }
+
         // Pro-only attributes
         if ($is_pro) {
-            if (!empty($atts['env'])) {
-                $mv_attrs['environment-image'] = esc_url($atts['env']);
-            }
-            if (!empty($atts['skybox'])) {
-                $mv_attrs['skybox-image'] = esc_url($atts['skybox']);
-            }
             if (!empty($atts['camera_orbit'])) {
                 $mv_attrs['camera-orbit'] = esc_attr($atts['camera_orbit']);
             }
@@ -578,7 +639,7 @@ class PhotoSphereViewerShortcode {
             }
         }
 
-        $wrapper_style = 'width:' . esc_attr($atts['width']) . ';';
+        $wrapper_style = 'width:' . ViewerConfig::css_length($atts['width'], '%', '100%') . ';';
 
         return '<div class="psv-ar-viewer-wrapper" style="' . $wrapper_style . '">'
             . '<model-viewer' . $attr_string . '></model-viewer>'

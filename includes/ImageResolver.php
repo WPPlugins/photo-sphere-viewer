@@ -51,7 +51,10 @@ class ImageResolver {
             }
 
             // Recover ID from URL if needed (handles hand-typed shortcodes).
-            if (!$attachment_id && $fallback_url && function_exists('attachment_url_to_postid')) {
+            // It costs a query per image, so only when the ID can matter: the
+            // original is wanted, or a filter below might ask for it.
+            $needs_id = $prefer_original || has_filter('psv_use_original_image');
+            if (!$attachment_id && $fallback_url && $needs_id && function_exists('attachment_url_to_postid')) {
                 $maybe_id = attachment_url_to_postid($fallback_url);
                 if ($maybe_id) {
                     $attachment_id = (int) $maybe_id;

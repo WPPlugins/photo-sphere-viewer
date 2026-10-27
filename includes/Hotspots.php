@@ -14,7 +14,8 @@ if (!defined('ABSPATH')) {
  * clicked. This is the single most-requested capability for property and
  * venue tours — "what am I looking at, and where do I click to book it".
  *
- * Pro-only, and gated here rather than at each call site so the widget, the
+ * Free up to Tiers::FREE_HOTSPOT_LIMIT per panorama, without panel photos;
+ * Pro lifts both. Gated here rather than at each call site so the widget, the
  * shortcode and any future render path cannot disagree.
  *
  * Output shape consumed by `buildPlugins()` in src/frontend/index.js:
@@ -40,16 +41,22 @@ final class Hotspots {
      * @return array|null Plugin config, or null when there is nothing to show.
      */
     public static function build(array $hotspots, $context = 'hotspot'): ?array {
-        if (!ProStatus::is_active() || empty($hotspots)) {
+        if (empty($hotspots)) {
             return null;
         }
 
-        $markers = [];
+        $limit        = Tiers::hotspot_limit();
+        $allow_images = Tiers::allow_hotspot_images();
+        $markers      = [];
 
         foreach ($hotspots as $index => $hotspot) {
+            if (null !== $limit && count($markers) >= $limit) {
+                break;
+            }
+
             $title = isset($hotspot['title']) ? trim((string) $hotspot['title']) : '';
             $text  = isset($hotspot['text']) ? trim((string) $hotspot['text']) : '';
-            $image = isset($hotspot['image']) ? $hotspot['image'] : '';
+            $image = ($allow_images && isset($hotspot['image'])) ? $hotspot['image'] : '';
             $link  = isset($hotspot['link']) ? trim((string) $hotspot['link']) : '';
 
             // A marker with nothing to say is noise on the panorama.
@@ -152,27 +159,16 @@ final class Hotspots {
     }
 
     /**
-     * Normalise the `hotspots` shortcode attribute (a JSON array) into the
-     * row shape build() expects.
+     * Normalise the `hotspots` shortcode attribute (a JSON array, raw or in
+     * the `b64:` form) into the row shape build() expects.
      *
      * @param string $json Raw attribute value.
      * @return array
      */
     public static function from_json($json): array {
-        if (empty($json)) {
-            return [];
-        }
+        $decoded = ViewerConfig::decode_json_attr($json);
 
-        // Block attributes arrive already clean; shortcode attributes written
-        // by hand in the editor may be slashed. Try as-is first so a literal
-        // backslash in hotspot text survives.
-        $decoded = json_decode($json, true);
-
-        if (!is_array($decoded)) {
-            $decoded = json_decode(wp_unslash($json), true);
-        }
-
-        if (!is_array($decoded)) {
+        if (null === $decoded) {
             return [];
         }
 

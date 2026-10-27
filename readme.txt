@@ -1,8 +1,8 @@
-=== Photo Sphere Viewer – 360° Panorama, Virtual Tour, 360 Video & AR 3D Model Viewer ===
+=== Photo Sphere Viewer – 360° Virtual Tour, Panorama, 360 Video & AR 3D Viewer ===
 Contributors: wpxero
 Tags: 360 panorama, virtual tour, 360 video, 3d model viewer, real estate
-Version: 2.3.0
-Stable tag: 2.3.0
+Version: 2.4.0
+Stable tag: 2.4.0
 Requires PHP: 7.4
 Requires at least: 5.0
 Tested up to: 7.1
@@ -10,132 +10,194 @@ License: GPL-3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://wpxero.com/plugins/photo-sphere-viewer/pricing/
 Elementor requires at least: 3.0
-Elementor tested up to: 4.2.4
+Elementor tested up to: 4.0.9
 
-Embed 360° panoramas, multi-scene virtual tours, 360 video and AR-ready 3D models in WordPress. Works with the block editor, Elementor and shortcodes.
+360° virtual tours with info hotspots, panoramas, 360° video and AR 3D models. Free, unlimited, no watermark. Block, Elementor or shortcode.
 
 == Description ==
 
-= 🌐 One plugin, four ways to show something in 360° =
+**Photo Sphere Viewer is a WordPress plugin that embeds interactive 360° content — panoramas, multi-scene virtual tours, 360° video and AR-ready 3D models — directly in your pages.** Visitors drag, pinch and zoom to look around. You add a viewer with a block-editor block, an Elementor widget or a shortcode. Everything is hosted on your own site: no iframes, no third-party embed account, no watermark.
 
-Photo Sphere Viewer started as a simple way to drop an equirectangular panorama into a WordPress page without wrestling with iframes or third-party embed accounts. It's grown into four viewers in one plugin: panoramas, multi-scene virtual tours, 360° video, and AR-ready 3D models (.glb / .gltf). Add any of them through the block editor, an Elementor widget or a shortcode — whatever your site already uses.
+The free version has no limit on panoramas, tour scenes, videos or models, and includes info hotspots, auto-rotation, gyroscope viewing on phones and 360° video autoplay. [Photo Sphere Viewer Pro](https://wpxero.com/plugins/photo-sphere-viewer/pricing/) adds unlimited hotspots with photos, a scene gallery and compass for tours, and full-resolution image loading for drone panoramas.
 
-If you shoot with a DJI drone, Ricoh Theta, Insta360, or anything that outputs a stitched equirectangular image, it'll load. No proprietary format, no vendor lock-in.
+**Try it before you install:** click **Live Preview** above to open a working panorama with hotspots and a three-scene virtual tour in your browser.
 
-[Upgrade to Pro](https://wpxero.com/plugins/photo-sphere-viewer/pricing/)
+= At a glance =
 
-= 📷 Built with real camera gear in mind =
+- **What it shows:** 360° panoramas (equirectangular JPEG/PNG), virtual tours, 360° video (MP4) and 3D models (.glb / .gltf) with an AR button on phones
+- **How you add it:** the 360° Panorama and 360° Virtual Tour blocks, four Elementor widgets, or the `[psv]`, `[psv_tour]`, `[psv_video]` and `[psv_ar]` shortcodes
+- **Who it is for:** real estate agents, hotels and vacation rentals, 360° and drone photographers, museums and campuses, WooCommerce stores, architects
+- **Works with:** any stitched equirectangular image — DJI, Ricoh Theta, Insta360, GoPro MAX, Qoocam, Kandao, Google Street View and Android Photo Sphere exports
+- **Price:** free. An optional Pro add-on adds unlimited hotspots, tour navigation and full-resolution loading, with a 30-day money-back guarantee
 
-A lot of 360 plugins are built by people who never touched a drone. This one wasn't.
+= Four viewers in one plugin =
 
-- **DJI Matrice and other drone panoramas** — WordPress quietly re-compresses anything over 2560px into a `-scaled.jpg` since 5.3, which is fine for a blog photo and terrible for a 40MP aerial panorama. The plugin ships with its own `ImageResolver` that grabs the original upload instead, so fine detail doesn't turn to mush.
-- **Ricoh Theta, Insta360, GoPro MAX, Qoocam, Kandao** — any properly stitched equirectangular JPEG or PNG just works, no special export needed.
-- **Google Street View and Android Photo Sphere** — same deal, drop the file in and go.
-- **Gyroscope viewing (Pro)** — point a phone around and the panorama follows, VR-headset style, over HTTPS.
+**360° panorama viewer** — Upload an equirectangular photo and visitors look around it on desktop or mobile. Add info hotspots that label what they are looking at, let it auto-rotate, and set the field of view, zoom limits, movement speed and starting angle. The toolbar carries zoom, auto-rotate, caption, download, fullscreen and a gyroscope button for phones.
 
-= 🧭 Four viewers =
+**Virtual tour builder** — Link as many scenes as you want with 3D arrows. In the block editor you place each arrow by clicking on the photo where the doorway is. Each scene has its own caption and starting view, and you choose which scene opens first. A good fit for property walkthroughs, hotel tours and museum floor plans.
 
-**Panorama viewer** — the original use case. Upload an equirectangular JPEG/PNG, visitors drag, pinch and zoom on desktop or mobile. Set field of view, zoom limits, movement speed, a starting yaw/pitch, fullscreen, and a caption navbar with zoom and download buttons. Pro adds auto-rotation, on-screen move buttons, a description panel and clickable info hotspots.
+**360° video player** — The same look-around interaction for an equirectangular MP4, with play/pause, seek and volume controls, plus muted autoplay and loop.
 
-**Virtual tour builder** — string together as many scenes as you want, connected with 3D arrow hotspots. Each scene gets its own starting angle and caption, and you pick which one loads first. Good fit for real estate walkthroughs, hotel tours, museum floor plans. Pro adds a scene gallery bar, a compass overlay, auto-rotation, on-screen move buttons and a description panel.
+**AR 3D model viewer** — Embed a .glb or .gltf model with Google's `<model-viewer>`. Visitors rotate it in the page, and phones that support AR get a button to place it in their room. Set a poster image, auto-rotate, shadow intensity, HDR environment lighting, a skybox background and alignment.
 
-**360° video player** — same dragging/looking-around interaction, but for an equirectangular MP4 instead of a still image. Play/pause, seek, volume. Pro unlocks muted autoplay and loop.
+= How to add a 360° panorama to WordPress =
 
-**AR 3D model viewer** — embeds a .glb/.gltf model via Google's `<model-viewer>`, with an AR button on phones that support it. Point it at a WordPress Media Library file or an external URL, set a poster image, auto-rotate, shadow intensity and alignment. Pro adds HDR environment lighting, a skybox background, custom camera orbit, and the ability to lock zoom/tap-to-rotate if you're building a fixed product showcase.
+1. Install and activate Photo Sphere Viewer.
+2. Upload your equirectangular photo to the Media Library.
+3. Add it to a page in whichever editor you use:
+ * **Block editor (Gutenberg):** insert the **360° Panorama** block, pick the photo, then set the caption, height, toolbar and hotspots in the sidebar. For a walk-through, insert the **360° Virtual Tour** block and pick several photos.
+ * **Elementor:** drag the **Photo Sphere Viewer** widget into your layout and choose the image.
+ * **Anywhere else:** open **Photo Sphere Viewer** in the admin menu, choose **Shortcode**, build one visually and paste it into a post, widget area or WooCommerce product description.
+4. Publish. The viewer is responsive and touch-ready by default.
 
-= 🧩 Add it wherever you build pages =
+Tours, 360° video and 3D models work the same way through their own Elementor widgets (PSV Virtual Tour, PSV 360° Video, AR 3D Viewer) or the Shortcode Builder.
 
-- **Elementor** — four separate widgets (Photo Sphere Viewer, PSV Virtual Tour, PSV 360° Video, AR 3D Viewer), each of which can be switched off individually from the admin panel if you don't need it cluttering the widget list.
-- **Block editor (Gutenberg)** — a **360° Panorama** block: pick a photo, set the toolbar, height and info hotspots from the sidebar, done. Shortcodes work too, in a Shortcode block.
-- **Shortcode Builder** — a visual admin screen that spits out `[psv]`, `[psv_tour]`, `[psv_video]`, and `[psv_ar]` shortcodes you can paste into a WooCommerce product description, a theme widget area, or anywhere else shortcodes render.
+= What you get for free =
 
-= What else is in the box =
+- All four viewers, with **unlimited** panoramas, tour scenes, videos and 3D models
+- **No watermark** on your viewers
+- **Info hotspots** — up to five per panorama, each with a label on hover and a panel with text and a link
+- **Auto-rotation** on panoramas and tours, with an option to start on load
+- **Gyroscope viewing** — phone visitors look around by moving their device
+- Zoom, caption, download and fullscreen toolbar buttons
+- Virtual tours with 3D navigation arrows and per-scene captions and starting angles
+- 360° video with play, seek and volume controls, **muted autoplay and loop**
+- 3D models with a mobile AR button, poster image, auto-rotate, shadows, **HDR lighting and a skybox**
+- The 360° Panorama and 360° Virtual Tour blocks — place hotspots and tour arrows by clicking on the photo — four Elementor widgets and a visual Shortcode Builder
+- Field of view, starting yaw and pitch, mouse-wheel zoom, drag, two-finger touch and fisheye options
+- Styling for the toolbar background, caption colour, typography and alignment
+- Width and height in px, %, vh or vw
+- Translation-ready, and works with WPML and Polylang
 
-- Fully responsive, touch-optimized drag/pinch on mobile
-- Navbar buttons toggle individually — zoom, caption, fullscreen and download free; auto-rotation, move and the description panel with Pro
-- Style controls for navbar background, caption color, typography, alignment
-- Width/height in px, %, vh or vw
-- Default yaw (-180° to 180°) and pitch (-90° to 90°)
-- Custom canvas background color
-- Mouse-wheel zoom, drag movement, two-finger touch, Ctrl+scroll, cursor capture and fisheye toggles
-- Original-resolution image loading for panoramas larger than WordPress's 2560px threshold (Pro)
-- Built on Vite, so the frontend bundle stays small
-- Translation-ready (text domain `photo-sphere-viewer`, loads from `/languages/`)
-- A clean shortcode API and Elementor widget hooks if you're extending it yourself
+= What Pro adds =
 
-= Who actually uses this =
+Upgrade when a tour has to sell — a listing, a hotel, a venue:
 
-Real estate agents doing property walkthroughs, hotels and vacation rentals showing off rooms before booking, 360° photographers building portfolios, museums and campuses doing self-guided tours, WooCommerce stores adding 360° product views or AR models, architects showing before/after spaces, and drone pilots who just want their DJI panoramas to not look blurry on the web.
+- **Unlimited info hotspots, with a photo in each panel** — label every room and feature, and show the floor plan, the view or the finish right where the visitor is looking
+- **Full-resolution originals** — WordPress downsizes any upload over 2560px to a `-scaled` copy. Pro loads the original instead, so a 40MP drone panorama keeps its detail
+- **Scene gallery bar** and **compass overlay** for virtual tours — visitors jump straight to a room and see which way they face
+- **Panorama gallery**, on-screen move buttons and a description panel
+- **Restricted viewing angle** to hide a tripod, ceiling or anything else out of frame
+- **Custom camera orbit** and gesture locks for 3D models
+- **Priority email support** from the WPXERO team
 
-= Plays nicely with =
+Pro is an add-on to this plugin, so everything you have already built keeps working. It comes with a 30-day money-back guarantee.
 
-Elementor, Elementor Pro, the block editor, WooCommerce, Yoast SEO, Rank Math, WPML, Polylang, and the usual caching suspects — WP Rocket, LiteSpeed Cache, W3 Total Cache. Tested against DJI Matrice/Mavic, Ricoh Theta, Insta360, GoPro MAX, Qoocam, Kandao, and Google Street View exports.
+[See Pro plans and pricing](https://wpxero.com/plugins/photo-sphere-viewer/pricing/)
+
+= Built for real camera gear =
+
+- **DJI and other drone panoramas** — high-megapixel aerial panoramas are exactly what WordPress's 2560px `-scaled` copy damages. Pro's full-resolution loading serves the original upload
+- **Ricoh Theta, Insta360, GoPro MAX, Qoocam, Kandao** — any properly stitched equirectangular JPEG or PNG works without a special export
+- **Google Street View and Android Photo Sphere** — upload the file and go
+
+= Who uses it =
+
+- **Real estate** — property walkthroughs and listing tours
+- **Hotels and vacation rentals** — show rooms before guests book
+- **360° and drone photographers** — portfolios that keep their detail
+- **Museums, campuses and venues** — self-guided tours
+- **WooCommerce stores** — 360° product views and AR models in product descriptions
+- **Architects and interior designers** — spaces clients can explore
+
+= Compatibility =
+
+Works with the block editor, Elementor and Elementor Pro, WooCommerce, Yoast SEO, Rank Math, WPML, Polylang, WP Rocket, LiteSpeed Cache and W3 Total Cache. The viewer scripts load only on pages that contain a viewer.
 
 == Installation ==
 
-1. Upload the `photo-sphere-viewer` folder to `/wp-content/plugins/`, or install it straight from the WordPress plugin directory.
-2. Activate it under **Plugins**.
-3. Add 360° content with the **360° Panorama** block, an Elementor widget, or a shortcode built under the Photo Sphere Viewer admin menu.
+1. In your WordPress dashboard go to **Plugins → Add New**, search for **Photo Sphere Viewer** and click **Install Now**. Or upload the `photo-sphere-viewer` folder to `/wp-content/plugins/`.
+2. Click **Activate**.
+3. Add 360° content with the **360° Panorama** block, an Elementor widget, or a shortcode built under the **Photo Sphere Viewer** admin menu.
 
 == How It Works ==
 
-= Using Elementor =
-Open the Elementor editor, search the widget panel for Photo Sphere Viewer, PSV Virtual Tour, PSV 360° Video, or AR 3D Viewer, drag one into your layout, then upload your image/video and set the navbar and styling options.
-
 = Using the block editor =
-Add the **360° Panorama** block, choose an equirectangular photo, and set the caption, height, toolbar buttons and info hotspots in the sidebar. For tours, 360° video and 3D models, build a shortcode with the Shortcode Builder and drop it into a Shortcode block.
+Add the **360° Panorama** block, choose an equirectangular photo, and set the caption, height, toolbar buttons and info hotspots in the sidebar. Click **Place on panorama** to position a hotspot by pointing at the photo.
 
-= Using Shortcodes =
-Build one visually with the Shortcode Builder in the admin menu, or write the attributes by hand if you know what you're doing.
+Add the **360° Virtual Tour** block and choose several photos at once — they are linked in order straight away. Click **Place arrow** on any link to put it where the doorway is, and **Set starting view** to choose what visitors see first. For 360° video and 3D models, build a shortcode with the Shortcode Builder and paste it into a Shortcode block.
+
+= Using Elementor =
+Open the Elementor editor and search the widget panel for Photo Sphere Viewer, PSV Virtual Tour, PSV 360° Video or AR 3D Viewer. Drag one into your layout, choose your image, video or model, then set the toolbar and styling options. Widgets you don't use can be switched off from the plugin's admin screen.
+
+= Using shortcodes =
+Build a shortcode visually with the Shortcode Builder in the admin menu, or write one by hand:
+
+`[psv image="https://example.com/panorama.jpg" caption="Living room"]`
+
+`[psv_video src="https://example.com/360-video.mp4"]`
+
+`[psv_ar src="https://example.com/model.glb"]`
 
 == Frequently Asked Questions ==
 
-= What image and video formats are supported? =
-Equirectangular JPEG or PNG for panoramas, MP4 (or most common web video formats) for 360 video, and .glb/.gltf for the AR viewer.
+= How do I add a 360° image to WordPress? =
+Install Photo Sphere Viewer, upload your equirectangular photo to the Media Library, then insert it with the 360° Panorama block, the Photo Sphere Viewer Elementor widget, or a `[psv]` shortcode. Visitors can drag, pinch and zoom the result.
 
-= Do I need Elementor to use this? =
-No — shortcodes cover everything the Elementor widgets do. Shortcodes in particular go pretty much anywhere: posts, pages, widget areas, theme builders, even WooCommerce product descriptions.
+= Is Photo Sphere Viewer free? =
+Yes. The free plugin includes all four viewers — panorama, virtual tour, 360° video and AR 3D model — with no limit on how many you publish and no watermark. Pro is an optional paid add-on for advanced features.
 
-= My drone panoramas look soft/blurry once uploaded — why? =
-That's WordPress doing it, not the plugin. Since 5.3, anything over 2560px on its long edge gets saved as a `-scaled.jpg` and served instead of your original. The plugin's `ImageResolver` can bypass that and load the real upload instead. It's a Pro feature — switch it on with the "Use Original Image" control in any Elementor widget, or `use_original="yes"` on a shortcode.
+= What is an equirectangular image? =
+It is the standard flat format for a 360° photo: a 2:1 image that covers the full sphere, 360° wide and 180° tall. 360° cameras and drone panorama modes export it, and it is the format this plugin displays.
 
-= Does it support Ricoh Theta, Insta360, GoPro MAX, or Google Street View exports? =
-Yes, along with Qoocam, Kandao, and Android Photo Sphere XMP captures. Anything that's a properly stitched equirectangular image works without conversion.
+= What image, video and 3D formats are supported? =
+Equirectangular JPEG or PNG for panoramas and tours, equirectangular MP4 (or another format the browser can play) for 360° video, and .glb or .gltf for 3D models.
 
-= Is it usable on a phone? =
-Yes — drag-to-look, pinch-to-zoom, two-finger gestures all work on touch. Pro adds gyroscope mode so tilting the phone moves the view, which needs HTTPS to work.
+= How do I create a virtual tour in WordPress? =
+Use the PSV Virtual Tour Elementor widget or the `[psv_tour]` shortcode from the Shortcode Builder. Add a panorama for each scene, link the scenes together, and choose which one opens first. Visitors move between scenes with 3D arrows. There is no limit on the number of scenes.
 
-= Can a tour have more than one scene? =
-As many as you want. Link them with 3D arrow hotspots, give each one its own caption and starting angle, and choose which scene opens first. Works in both the Elementor PSV Virtual Tour widget and the `[psv_tour]` shortcode.
+= Do I need Elementor? =
+No. The 360° Panorama block works in the block editor, and shortcodes work in any post, page, widget area, theme builder or WooCommerce product description.
 
-= What about 360 video? =
-The PSV 360° Video widget or `[psv_video]` shortcode handle that — play/pause, seek, volume in the navbar. Autoplay and loop are Pro-only.
+= Does it work with the block editor (Gutenberg)? =
+Yes. The 360° Panorama and 360° Virtual Tour blocks are built in, and you place hotspots and tour arrows by clicking on the photo. 360° video and 3D models are added to the block editor through a Shortcode block.
 
-= Can I put a 3D/AR model on a page? =
-Yes, through the AR 3D Viewer widget or `[psv_ar]` shortcode. It renders .glb/.gltf files via Google's `<model-viewer>` and shows an AR button on phones that support it. Pro adds HDR lighting, a skybox, custom camera orbit, and locks for zoom/tap-to-rotate — useful if you're building a product configurator and don't want visitors spinning things by accident.
+= Does it support DJI, Ricoh Theta, Insta360, GoPro MAX or Google Street View images? =
+Yes — along with Qoocam, Kandao and Android Photo Sphere captures. Any properly stitched equirectangular image works without conversion.
 
-= How do I change the starting view angle? =
-Every panorama and tour scene has a starting yaw (-180° to 180°) and pitch (-90° to 90°), set in the Elementor controls or via the `default_yaw`/`default_pitch` shortcode attributes.
+= Why do my drone panoramas look soft or blurry after uploading? =
+WordPress causes that, not the viewer. Since version 5.3, any image over 2560px on its long edge is saved as a `-scaled` copy and served instead of your original. Pro's "Use Original Image" option (or `use_original="yes"` on a shortcode) loads the original upload so the detail is kept.
+
+= Does it work on phones and tablets? =
+Yes. Drag-to-look, pinch-to-zoom and two-finger gestures all work on touch screens. Switch on gyroscope viewing and phone visitors get a toolbar button that makes the view follow the phone as they move it; browsers require HTTPS for that.
+
+= Can I add clickable hotspots to a panorama? =
+Yes, for free. Info hotspots show a label on hover and open a panel with text and a link when clicked. The free plugin shows up to five per panorama; Pro removes the limit and adds a photo to each panel. They are available in the block, the Elementor widget, the Shortcode Builder and the `[psv]` shortcode. Navigation arrows between tour scenes are free and unlimited.
+
+= Can I embed a 360° video? =
+Yes. Use the PSV 360° Video widget or the `[psv_video]` shortcode. Play/pause, seek, volume, muted autoplay and loop are all free.
+
+= Can I show a 3D model in augmented reality? =
+Yes. The AR 3D Viewer widget and `[psv_ar]` shortcode display .glb and .gltf models, and phones that support AR show a button to view the model in the room. HDR lighting and a skybox are free; Pro adds a custom camera orbit and locks for zoom and tap-to-rotate.
 
 = Does it work on WooCommerce product pages? =
-Yes, through shortcodes or Elementor templates — a reasonable alternative to paying for a hosted 360-product-viewer service.
+Yes. Paste a shortcode into the product description or use an Elementor template to add a 360° product view or an AR model.
 
-= Will this slow my site down? =
-It shouldn't — the frontend is built with Vite and only loads on pages that actually use a viewer. No conflicts we're aware of with WP Rocket, LiteSpeed Cache, or W3 Total Cache.
+= How do I change the starting view angle? =
+Every panorama and tour scene has a starting yaw (-180° to 180°) and pitch (-90° to 90°). Set them in the Elementor controls, or with the `default_yaw` and `default_pitch` shortcode attributes.
+
+= Will it slow down my site? =
+The viewer scripts load only on pages that contain a viewer, so other pages are unaffected. It is compatible with WP Rocket, LiteSpeed Cache and W3 Total Cache.
 
 = Is it translatable? =
-Yes, text domain `photo-sphere-viewer`, translations load from `/languages/`. Works with WPML and Polylang.
+Yes. The text domain is `photo-sphere-viewer` and translations load from `/languages/`. It works with WPML and Polylang.
 
-= What do I get with Pro that I don't get free? =
-Free gives you all four viewers with no limits: unlimited panoramas, unlimited tour scenes, 360° video, AR 3D models, and the navigation toolbar — zoom, caption, download and fullscreen on every viewer.
+= What is the difference between Free and Pro? =
+Free gives you all four viewers with no limits: unlimited panoramas, tour scenes, 360° videos and 3D models, with up to five info hotspots per panorama, auto-rotation, gyroscope viewing, 360° video autoplay and loop, HDR lighting and skybox for 3D models, and zoom, caption, download and fullscreen controls.
 
-Pro adds: auto-rotation on every viewer, clickable info hotspots — points on the panorama that show a label on hover and open a panel with a photo, text and a link, which is what property and venue tours are built on — full-resolution original loading (so a 40MP drone panorama keeps its detail instead of WordPress's 2560px copy), the scene gallery bar and compass overlay for virtual tours, the panorama gallery, gyroscope viewing on phones, restricted viewing angles, on-screen move buttons and the description panel, 360° video autoplay and loop, HDR environment lighting, skybox, camera orbit and gesture locks for 3D models, and priority email support. The Upgrade screen inside the plugin shows the full comparison.
+Pro adds unlimited hotspots with a photo in each panel, full-resolution original loading, the scene gallery bar and compass for tours, the panorama gallery, restricted viewing angles, on-screen move buttons, the description panel, camera orbit and gesture locks for 3D models, and priority email support. The **Upgrade** screen inside the plugin shows the full comparison, and [plans are listed here](https://wpxero.com/plugins/photo-sphere-viewer/pricing/).
+
+= I already bought Pro. Did I lose anything in 2.4.0? =
+No. Every Pro feature you had still works exactly as before. Auto-rotation, gyroscope viewing, video autoplay and loop, and HDR lighting and skybox moved into the free plugin so more people can try it; Pro keeps unlimited hotspots with photos, full-resolution loading, the tour gallery and compass, and the rest of the list above.
+
+= Will my existing panoramas and tours keep working if I upgrade? =
+Yes. Pro is an add-on that runs alongside the free plugin. Nothing needs rebuilding — the Pro options simply become available on the viewers you already have.
 
 = Can I get a refund on Pro? =
-There's a 30-day money-back guarantee if it's not a fit.
+Yes. Pro has a 30-day money-back guarantee.
 
 = Where do I get help? =
-Free users can post on the [WordPress.org support forum](https://wordpress.org/support/plugin/photo-sphere-viewer/). Pro license holders get direct email support from the WPXERO team.
+Free users can post on the [WordPress.org support forum](https://wordpress.org/support/plugin/photo-sphere-viewer/). Pro licence holders get direct email support from the WPXERO team.
 
 == External services ==
 
@@ -153,15 +215,18 @@ If another plugin has already registered the `psv-ar-model-viewer` script handle
 Licensing, updates and the optional usage-data opt-in are handled by Freemius. Nothing is sent unless you opt in during activation. Terms: https://freemius.com/terms/ — Privacy: https://freemius.com/privacy/
 
 == Screenshots ==
-1. 360° panorama embedded using the Elementor widget
-2. Elementor widget settings panel with full customization options
-3. Virtual tour with 3D navigation arrows between scenes
-4. 360° video player with playback controls
-5. Shortcode builder admin interface
-6. Responsive mobile preview with touch controls
-7. AR 3D Viewer widget and admin integration
+1. 360° panorama viewer with zoom, caption, download and fullscreen controls (free)
+2. Virtual tour with 3D arrows linking unlimited scenes (free)
+3. 360° video player with play, seek and volume controls (free)
+4. Info hotspots that open a panel with text and a link — photos in the panel with Pro
+5. Scene gallery bar and compass overlay for virtual tours (Pro)
+6. Touch-ready viewer on a phone — drag to look, pinch to zoom
+7. Free vs Pro feature comparison
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+Adds a 360° Virtual Tour block with click-to-place arrows. Hotspots, auto-rotation, gyroscope, video autoplay/loop and 3D HDR/skybox are now free. Fixes [psv_tour] shortcodes in posts. Pro sites unchanged.
 
 = 2.3.0 =
 Adds a block-editor block and Pro info hotspots. Fullscreen, zoom, caption and download are now free on every viewer; auto-rotation is Pro everywhere. Fixes 360° video shortcodes, Pro video autoplay/loop, and the Pro panel not appearing in the Elementor editor on Elementor Pro sites. Deleting the plugin now removes its saved shortcodes.
@@ -175,6 +240,29 @@ Adds a block-editor block and Pro info hotspots. Fullscreen, zoom, caption and d
 - Improved: Asset loading, Pro detection, and Elementor widget icons
 
 == Changelog ==
+
+#### 2.4.0 [October 27, 2026]
+- Added: **Info hotspots are free** — up to five per panorama, with a label, text and a link. Pro removes the limit and adds a photo to each panel
+- Added: A one-time, dismissible request for a WordPress.org review, shown only after a viewer has been live for a few days. It also links to the support forum for anyone who is stuck
+- Added: **360° Virtual Tour block** — pick several photos and they are linked in order; click **Place arrow** to put each link where the doorway is, and **Set starting view** for each scene. Switchable from the Block Editor screen like the other components
+- Added: **Place on panorama** for hotspots in the 360° Panorama block — position a hotspot by clicking on the photo instead of typing angles
+- Added: `autorotate_autoplay` attribute on `[psv_tour]`
+- Fixed: **`[psv_tour scenes='[…]']`, and `hotspots` / `gallery` JSON on `[psv]`, did not work in posts** — WordPress ends a shortcode at its first `]`, so the attribute was cut short and the tour showed "Please provide a scenes attribute". Existing posts are repaired automatically when displayed; the Shortcode Builder now writes these attributes in a bracket-free `b64:` form that works everywhere, including Elementor's Shortcode widget
+- Added: A WordPress Playground blueprint, so the plugin page can offer a Live Preview with a working panorama and virtual tour
+- Changed: **Auto-rotation is free again** on every viewer — the Elementor widgets, the block and the shortcodes. Existing panoramas show the auto-rotate button where it was switched on; nothing starts rotating unless "Autoplay" is enabled
+- Changed: **Gyroscope viewing, 360° video autoplay and loop, and 3D HDR lighting and skybox are free**
+- Changed: **Redesigned dashboard** — larger, easier-to-read screens with a top bar for Docs and Upgrade. The "Integration" menu item is now "Dashboard"
+- Changed: Pro now centres on what sells a property or venue tour: unlimited hotspots with photos, full-resolution originals, the scene gallery and compass, the panorama gallery, restricted viewing angles, camera orbit and priority support. Pro sites render exactly as before
+- Fixed: The gyroscope never switched on — its toolbar button was only added to the viewer's default toolbar, which no Photo Sphere Viewer embed uses
+- Fixed: **Info hotspots had no styling on live sites** — the built stylesheet holding the hotspot markers and panels was registered under the same handle as the viewer's own CSS, so WordPress dropped it. Both now load
+- Fixed: **360° video autoplay and mute did nothing**, and video always looped. Photo Sphere Viewer 5 takes these on the video adapter, not the video plugin; "Loop" off now plays once
+- Fixed: Auto-rotate delay (Elementor widget, shortcode builder and `autorotate_delay`) and zoom speed had no effect
+- Fixed: A virtual tour with a start scene number past the last scene, or an arrow to a scene with no photo, showed an empty box. It now starts at the first scene and skips the broken arrow
+- Fixed: `width="600px"` and similar values on the shortcodes produced an invalid size; numbers with a unit are now kept as written
+- Security: Captions, descriptions and scene names in shortcodes and widgets are filtered for HTML, and viewer settings are encoded so entity-encoded markup can no longer run script
+- Improved: A missing Freemius SDK no longer stops the site with a fatal error; the plugin runs without licensing instead
+- Improved: The Virtual Tour widget explains what is missing when no scene has a photo, and a viewer that fails to start (for example without WebGL) says so instead of leaving a blank box
+- Removed: The Elementor widget's Longitude Range, Latitude Range, Zoom Button Increment and Capture Cursor controls. Photo Sphere Viewer 5 ignores all four; Pro's restricted viewing angles replace the ranges
 
 #### 2.3.0 [September 11, 2026]
 - Added: **360° Panorama block** for the block editor — pick a photo, then set the caption, height, toolbar and info hotspots from the sidebar

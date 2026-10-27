@@ -29,6 +29,9 @@ class WidgetSettings {
      */
     const BLOCK_KEY = 'psv-panorama-block';
 
+    /** Key for the 360° Virtual Tour block, added in 2.4.0. */
+    const TOUR_BLOCK_KEY = 'psv-tour-block';
+
     /**
      * Default enabled state for every component.
      *
@@ -41,6 +44,7 @@ class WidgetSettings {
             'psv-video-360'       => true,
             'psv-ar-3d-viewer'    => true,
             self::BLOCK_KEY       => true,
+            self::TOUR_BLOCK_KEY  => true,
         ];
     }
 
@@ -83,6 +87,13 @@ class WidgetSettings {
                 'key'         => self::BLOCK_KEY,
                 'label'       => __('360° Panorama block', 'photo-sphere-viewer'),
                 'description' => __('Block-editor block for panoramas — photo, toolbar, height and info hotspots from the sidebar.', 'photo-sphere-viewer'),
+                'tier'        => 'freemium',
+                'editor'      => 'block',
+            ],
+            [
+                'key'         => self::TOUR_BLOCK_KEY,
+                'label'       => __('360° Virtual Tour block', 'photo-sphere-viewer'),
+                'description' => __('Block-editor block that links 360° photos into a walk-through, with arrows placed by clicking on each photo.', 'photo-sphere-viewer'),
                 'tier'        => 'freemium',
                 'editor'      => 'block',
             ],

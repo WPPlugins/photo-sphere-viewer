@@ -176,7 +176,10 @@ class ShortcodeManager {
         }
 
         $settings  = wp_json_encode($raw_settings, JSON_UNESCAPED_SLASHES);
-        $shortcode = isset($_POST['shortcode']) ? sanitize_text_field(wp_unslash($_POST['shortcode'])) : '';
+        // Not sanitize_text_field(): it deletes `%xx` sequences, which broke
+        // percent-encoded image URLs inside the stored shortcode. The text is
+        // only ever shown back to admins through React, which escapes it.
+        $shortcode = isset($_POST['shortcode']) ? trim(wp_check_invalid_utf8(wp_unslash($_POST['shortcode']))) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
         if ($is_update) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table write
