@@ -71,12 +71,14 @@ final class Upsell {
      * Freemius's in-dashboard pricing URL, or null when it is not usable.
      */
     private static function freemius_pricing_url(): ?string {
-        if (! function_exists('psv_fs') || ! is_admin()) {
+        // psv_fs() is declared in the PhotoSphereViewer namespace; a bare
+        // 'psv_fs' never matched, so the in-dashboard checkout was never used.
+        if (! function_exists('PhotoSphereViewer\\psv_fs') || ! is_admin()) {
             return null;
         }
 
         try {
-            $fs = psv_fs();
+            $fs = \PhotoSphereViewer\psv_fs();
 
             if (! is_object($fs) || ! method_exists($fs, 'get_upgrade_url')) {
                 return null;

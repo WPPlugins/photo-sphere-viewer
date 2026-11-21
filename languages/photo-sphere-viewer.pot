@@ -2,26 +2,26 @@
 # This file is distributed under the GPL3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Photo Sphere Viewer 2.4.0\n"
+"Project-Id-Version: Photo Sphere Viewer 2.4.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/photo-sphere-viewer\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-27T16:16:54+00:00\n"
+"POT-Creation-Date: 2026-11-20T21:09:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: photo-sphere-viewer\n"
 
 #. Plugin Name of the plugin
 #: photo-sphere-viewer.php
-#: includes/Admin.php:274
-#: includes/Admin.php:275
-#: includes/Shortcode.php:101
+#: includes/Admin.php:276
+#: includes/Admin.php:277
+#: includes/Admin.php:288
 #: includes/Widget.php:123
 #: includes/WidgetSettings.php:60
-#: photo-sphere-viewer.php:159
+#: photo-sphere-viewer.php:169
 msgid "Photo Sphere Viewer"
 msgstr ""
 
@@ -49,7 +49,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin.php:286
+#: includes/Admin.php:289
 msgid "Dashboard"
 msgstr ""
 
@@ -59,7 +59,7 @@ msgstr ""
 
 #: includes/ARViewerWidget.php:76
 #: includes/ARViewerWidget.php:135
-#: includes/Shortcode.php:572
+#: includes/Shortcode.php:576
 msgid "3D Model"
 msgstr ""
 
@@ -385,23 +385,23 @@ msgstr ""
 msgid "Something not working? Ask for help"
 msgstr ""
 
-#: includes/Shortcode.php:329
+#: includes/Shortcode.php:333
 msgid "Please provide a scenes attribute for [psv_tour]."
 msgstr ""
 
-#: includes/Shortcode.php:334
+#: includes/Shortcode.php:338
 msgid "Invalid scenes JSON in [psv_tour]."
 msgstr ""
 
-#: includes/Shortcode.php:395
+#: includes/Shortcode.php:399
 msgid "No valid scenes found."
 msgstr ""
 
-#: includes/Shortcode.php:496
+#: includes/Shortcode.php:500
 msgid "Please provide a src attribute for [psv_video]."
 msgstr ""
 
-#: includes/Shortcode.php:589
+#: includes/Shortcode.php:593
 msgid "Please provide a src attribute for [psv_ar]. Example: src=\"https://example.com/model.glb\""
 msgstr ""
 
@@ -610,17 +610,17 @@ msgstr ""
 msgid "Priority email support"
 msgstr ""
 
-#: includes/Upsell.php:171
+#: includes/Upsell.php:173
 msgid "Pro"
 msgstr ""
 
 #. translators: %s: lowest plan price, e.g. $19.99
-#: includes/Upsell.php:204
+#: includes/Upsell.php:206
 #, php-format
 msgid "See Pro plans — from %s"
 msgstr ""
 
-#: includes/Upsell.php:207
+#: includes/Upsell.php:209
 msgid "30-day money-back guarantee"
 msgstr ""
 

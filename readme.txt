@@ -1,8 +1,8 @@
 === Photo Sphere Viewer – 360° Virtual Tour, Panorama, 360 Video & AR 3D Viewer ===
 Contributors: wpxero
 Tags: 360 panorama, virtual tour, 360 video, 3d model viewer, real estate
-Version: 2.4.0
-Stable tag: 2.4.0
+Version: 2.4.1
+Stable tag: 2.4.1
 Requires PHP: 7.4
 Requires at least: 5.0
 Tested up to: 7.1
@@ -225,6 +225,9 @@ Licensing, updates and the optional usage-data opt-in are handled by Freemius. N
 
 == Upgrade Notice ==
 
+= 2.4.1 =
+Visitors can scroll past viewers again: zoom is now Ctrl/⌘ + wheel (two fingers on phones). Also fixes the default "Photo Sphere Viewer" caption and the opt-in wording for new installs.
+
 = 2.4.0 =
 Adds a 360° Virtual Tour block with click-to-place arrows. Hotspots, auto-rotation, gyroscope, video autoplay/loop and 3D HDR/skybox are now free. Fixes [psv_tour] shortcodes in posts. Pro sites unchanged.
 
@@ -240,6 +243,15 @@ Adds a block-editor block and Pro info hotspots. Fullscreen, zoom, caption and d
 - Improved: Asset loading, Pro detection, and Elementor widget icons
 
 == Changelog ==
+
+#### 2.4.1 [November 21, 2026]
+- Fixed: Visitors can scroll the page past a viewer again. The mouse wheel zooms only with Ctrl/⌘ held, and on phones two fingers turn the view, on every panorama, tour and 360° video, as the shortcode builder and Elementor widget already did. Add `mousewheel_ctrl_key="no"` to a `[psv]` shortcode to zoom with a plain wheel
+- Fixed: A new install was thanked "for updating" on the opt-in screen
+- Fixed: A panorama left without a caption showed "Photo Sphere Viewer" in its toolbar
+- Fixed: Upgrade buttons open the pricing page inside your dashboard, as intended, instead of always going to the website
+- Improved: On sites without Elementor the welcome screen points to the 360° Panorama block, and "Start building" opens the shortcode builder
+- Improved: The dashboard has a browser tab title
+- Changed: The plugin package no longer ships a JavaScript source map
 
 #### 2.4.0 [October 27, 2026]
 - Added: **Info hotspots are free** — up to five per panorama, with a label, text and a link. Pro removes the limit and adds a photo to each panel

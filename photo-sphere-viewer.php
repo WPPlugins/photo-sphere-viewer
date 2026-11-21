@@ -4,7 +4,7 @@
  * Plugin Name: Photo Sphere Viewer
  * Plugin URI: https://wpxero.com/plugins/photo-sphere-viewer/
  * Description: 360° virtual tours with info hotspots, 360° panoramas, 360° video and AR 3D models — added with a block, Elementor widgets or shortcodes.
- * Version: 2.4.0
+ * Version: 2.4.1
  * Author: WPXERO
  * Author URI: https://wpxero.com/
  * Text Domain: photo-sphere-viewer
@@ -28,7 +28,7 @@ if (!defined('ABSPATH')) {
 
 
 // Some pre define value for easy use const  as ;
-define('PSV_VER', '2.4.0');
+define('PSV_VER', '2.4.1');
 define('PSV__FILE__', __FILE__);
 define('PSV_URL', plugins_url('/', PSV__FILE__));
 define('PSV_ASSETS_URL', PSV_URL . 'assets/');
@@ -53,7 +53,16 @@ final class PhotoSphereViewerPlugin {
     }
 
     public function __construct() {
-        add_action('plugins_loaded', [$this, 'init']);
+        // When WordPress activates the plugin it loads this file after
+        // plugins_loaded has fired, so hooking it would skip init() for the
+        // whole activation request. Freemius then never registered its
+        // activation hook and greeted a brand-new install with "Thank you
+        // for updating". Boot straight away in that case.
+        if (did_action('plugins_loaded')) {
+            $this->init();
+        } else {
+            add_action('plugins_loaded', [$this, 'init']);
+        }
     }
 
     public function init() {
@@ -96,11 +105,12 @@ final class PhotoSphereViewerPlugin {
         // A zip built without `composer install` has no SDK. Requiring it
         // anyway is a fatal error that takes the whole site down, so run
         // without licensing instead; Upsell and Pro both check psv_fs exists.
+        // It is declared in this file's namespace: PhotoSphereViewer\psv_fs().
         if (! file_exists(dirname(__FILE__) . '/vendor/freemius/wordpress-sdk/start.php')) {
             return;
         }
 
-        if (! function_exists('psv_fs')) {
+        if (! function_exists(__NAMESPACE__ . '\\psv_fs')) {
             // Create a helper function for easy SDK access.
             function psv_fs() {
                 global $photo_sphere_viewer_fs;

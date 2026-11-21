@@ -187,6 +187,8 @@ class Admin {
                 // the viewer bundle was not loaded, so the screen stays hidden.
                 'demoPanorama'  => $show_first_run ? PSV_ASSETS_URL . 'img/sphere.jpg' : '',
                 'elementorUrl'  => $this->get_elementor_new_page_url(),
+                'hasElementor'  => did_action('elementor/loaded') || defined('ELEMENTOR_VERSION'),
+                'newPageUrl'    => admin_url('post-new.php?post_type=page'),
             ));
         }
     }
@@ -282,7 +284,8 @@ class Admin {
 
         add_submenu_page(
             'photo-sphere-viewer',
-            '',
+            // Also the browser tab title; it was empty ("‹ Site — WordPress").
+            esc_html__('Photo Sphere Viewer', 'photo-sphere-viewer'),
             esc_html__('Dashboard', 'photo-sphere-viewer'),
             'manage_options',
             'photo-sphere-viewer'

@@ -98,7 +98,9 @@ class PhotoSphereViewerShortcode {
             'id'                     => '',
             'class'                  => '',
             'image'                  => PSV_ASSETS_URL . 'img/sphere.jpg',
-            'caption'                => esc_html__('Photo Sphere Viewer', 'photo-sphere-viewer'),
+            // No caption unless one is given: an empty builder field used to
+            // put the plugin's name in the visitor-facing toolbar.
+            'caption'                => '',
             'navbar'                 => 'autorotate,download,caption,fullscreen',
             'width'                  => 100,
             'height'                 => 80,
@@ -116,7 +118,9 @@ class PhotoSphereViewerShortcode {
             'autorotate_autoplay'    => 'no',
             'fish_eye'               => 'no',
             'mouse_wheel'            => 'yes',
-            'mousewheel_ctrl_key'    => 'no',
+            // Ctrl/⌘ + wheel zooms, so the page still scrolls over the
+            // viewer — the builder and the Elementor widget default to this too.
+            'mousewheel_ctrl_key'    => 'yes',
             'mouse_move'             => 'yes',
             'touch_move_two_fingers' => 'yes',
             'capture_cursor'         => 'no',

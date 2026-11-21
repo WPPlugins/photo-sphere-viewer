@@ -1,13 +1,13 @@
 <?php return array(
     'root' => array(
-        'name' => 'wpxero/psv',
-        'pretty_version' => '1.0.0',
-        'version' => '1.0.0.0',
-        'reference' => null,
+        'name' => 'wpxero/photo-sphere-viewer',
+        'pretty_version' => '2.4.1',
+        'version' => '2.4.1.0',
+        'reference' => '9c6a925880b9550ef6544f67594d8a193ae00376',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'dev' => true,
+        'dev' => false,
     ),
     'versions' => array(
         'freemius/wordpress-sdk' => array(
@@ -19,10 +19,10 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'wpxero/psv' => array(
-            'pretty_version' => '1.0.0',
-            'version' => '1.0.0.0',
-            'reference' => null,
+        'wpxero/photo-sphere-viewer' => array(
+            'pretty_version' => '2.4.1',
+            'version' => '2.4.1.0',
+            'reference' => '9c6a925880b9550ef6544f67594d8a193ae00376',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

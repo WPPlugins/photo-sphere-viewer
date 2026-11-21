@@ -1,3 +1,21 @@
+#### 2.4.1 [November 21, 2026]
+
+**Fixed**
+- Scrolling the page got stuck on viewers: `[psv]` and the block defaulted to plain-wheel zoom, and tours and 360° video set neither `mousewheelCtrlKey` nor `touchmoveTwoFingers`. `[psv]` now defaults `mousewheel_ctrl_key` to `yes`, and the frontend defaults both options to `true` for any viewer that doesn't set them
+- Freemius greeted new installs with "Thank you for updating": the plugin booted on `plugins_loaded`, which has already fired during the activation request, so the SDK missed the activation. It now boots immediately in that case
+- `[psv]` without a `caption` showed "Photo Sphere Viewer"; the default caption is now empty
+- `Upsell` checked for a global `psv_fs()`, but the function is `PhotoSphereViewer\psv_fs()`, so upgrade buttons never used Freemius's in-dashboard pricing page (Photo Sphere Viewer Pro 1.3.2 fixes the same check on its side)
+
+**Improved**
+- First-run screen: the block card replaces the Elementor card when Elementor isn't active (`psvAdminData.hasElementor`, `newPageUrl`), and "Start building" opens the shortcode builder
+- The Dashboard submenu has a page title, so the browser tab isn't blank
+
+**Release**
+- Tag pushes deploy to WordPress.org through GitHub Actions (`.github/workflows/release.yml`) after checking every version string (`.github/scripts/check-version.sh`), that the Freemius SDK is the newest release, and that the package has no source or dev files. CI lints PHP 7.4–8.4 and builds on every push
+- The Freemius SDK screens show the plugin icon (`vendor/freemius/wordpress-sdk/assets/img/photo-sphere-viewer.png`, copied by `scripts/freemius-icon.php` on `composer install`)
+- Dependabot opens a pull request for each new Freemius SDK
+- Source maps are no longer shipped
+
 #### 2.4.0 [October 27, 2026]
 
 **Added**
