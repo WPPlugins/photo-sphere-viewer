@@ -1,11 +1,11 @@
 === Photo Sphere Viewer – 360° Virtual Tour, Panorama, 360 Video & AR 3D Viewer ===
 Contributors: wpxero
 Tags: 360 panorama, virtual tour, 360 video, 3d model viewer, real estate
-Version: 2.4.1
-Stable tag: 2.4.1
+Version: 2.4.2
+Stable tag: 2.4.2
 Requires PHP: 7.4
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 License: GPL-3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://wpxero.com/plugins/photo-sphere-viewer/pricing/
@@ -225,6 +225,9 @@ Licensing, updates and the optional usage-data opt-in are handled by Freemius. N
 
 == Upgrade Notice ==
 
+= 2.4.2 =
+Compatibility update for WordPress 7.2. Safe drop-in update.
+
 = 2.4.1 =
 Visitors can scroll past viewers again: zoom is now Ctrl/⌘ + wheel (two fingers on phones). Also fixes the default "Photo Sphere Viewer" caption and the opt-in wording for new installs.
 
@@ -243,6 +246,9 @@ Adds a block-editor block and Pro info hotspots. Fullscreen, zoom, caption and d
 - Improved: Asset loading, Pro detection, and Elementor widget icons
 
 == Changelog ==
+
+#### 2.4.2 [December 9, 2026]
+- Tested with WordPress 7.2.
 
 #### 2.4.1 [November 21, 2026]
 - Fixed: Visitors can scroll the page past a viewer again. The mouse wheel zooms only with Ctrl/⌘ held, and on phones two fingers turn the view, on every panorama, tour and 360° video, as the shortcode builder and Elementor widget already did. Add `mousewheel_ctrl_key="no"` to a `[psv]` shortcode to zoom with a plain wheel
